@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KapeKonek — PhoneInput</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',ui-sans-serif,system-ui,sans-serif;color:#2B1A12;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.kk-ph:focus-within{border-color:#7B4A2A !important;box-shadow:0 0 0 3px rgba(123,74,42,.18)}
+.kk-ph input::placeholder{color:#A39385}
+</style>
+</helmet>
+<div style="width: 440px; padding: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
+  <sc-for list="{{ fields }}" as="f" hint-placeholder-count="3">
+    <div>
+      <label for="{{ f.id }}" style="display: block; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #4A3A30; font-weight: 500">{{ f.label }}</label>
+      <div class="kk-ph" style="margin-top: 8px; display: flex; min-height: 44px; border: 1px solid {{ f.border }}; border-radius: 5px; overflow: hidden; background: #FFFFFF">
+        <span aria-hidden="true" style="display: flex; align-items: center; padding: 0 12px; border-right: 1px solid #E7DCCD; background: #FBF8F4; font-size: 14px; font-weight: 500; color: #4A3A30">+63</span>
+        <input id="{{ f.id }}" type="tel" inputmode="numeric" placeholder="9XX XXX XXXX" value="{{ f.value }}" onInput="{{ f.onInput }}" style="flex: 1; min-width: 0; border: 0; outline: none; padding: 10px 12px; font: inherit; font-size: 14px; color: #2B1A12; background: transparent">
+      </div>
+      <p style="margin: 6px 0 0; font-size: 12px; color: {{ f.hintFg }}">{{ f.hint }}</p>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":440,"height":360}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { v: '' }; }
+  renderVals() {
+    // Only digits stay; a pasted 0917… or +63 917… number keeps the 10 digits after +63.
+    const digits = (raw) => { let d = raw.replace(/\D/g, ''); if (d.startsWith('63') && d.length > 10) d = d.slice(2); else if (d.startsWith('0')) d = d.slice(1); return d.slice(0, 10); };
+    const onInput = (e) => { const d = digits(e.target.value); e.target.value = d; this.setState({ v: d }); };
+    return { fields: [
+      { id: 'p1', label: 'Contact number', value: this.state.v, onInput, border: '#DCCBB5', hint: 'Try typing letters or pasting 0917 555 0102.', hintFg: '#6B5A4E' },
+      { id: 'p2', label: 'Contact number (filled)', value: '9175550102', onInput: () => {}, border: '#DCCBB5', hint: 'Saved as 0917 555 0102.', hintFg: '#6B5A4E' },
+      { id: 'p3', label: 'Contact number (error)', value: '81755', onInput: () => {}, border: '#C0463A', hint: 'Enter 10 digits starting with 9', hintFg: '#A3352B' },
+    ] };
+  }
+}
+</script>
+</body>
+</html>

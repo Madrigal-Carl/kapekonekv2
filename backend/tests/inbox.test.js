@@ -152,6 +152,7 @@ describe('conversations', () => {
     const all = await conversations(ana.agent);
     const group = all.find((c) => c.type === 'group');
     expect(group).toMatchObject({ name: 'Santa Cruz Growers', memberCount: 3, sub: '3 members · Liza and 2 farmers' });
+    expect(group.members.map((m) => [m.name, m.role]).sort()).toEqual([['Cora Farmer', 'Farmer'], ['Liza Ramos', 'Group Manager']]); // Group info: roles under names
     expect(all[0]).toMatchObject({ type: 'kaluppa', name: 'Kaluppa' }); // pinned first
     expect((await conversations(ana.agent, '?filter=groups')).map((c) => c.type)).toEqual(['group']);
     expect((await conversations(ana.agent, '?q=cora')).map((c) => c.name)).toEqual(['Cora Farmer']);

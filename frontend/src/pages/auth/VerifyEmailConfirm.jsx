@@ -35,7 +35,7 @@ export function VerifyEmailConfirm() {
 
   const failed = !token || verify.isError
   return (
-    <AuthLayout panel={PANEL} width="max-w-[420px]">
+    <AuthLayout panel={PANEL}>
       <span className="grid size-[52px] place-items-center rounded-card bg-caramel-tint text-caramel-ink">
         <IconMail aria-hidden="true" className="size-6" strokeWidth={1.75} />
       </span>

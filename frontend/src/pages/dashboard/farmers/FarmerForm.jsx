@@ -18,6 +18,7 @@ import { useCreateFarmer, useResetFarmerPassword, useUpdateFarmer } from '@/hook
 import { USERNAME_INPUT, useUsernameStatus } from '@/hooks/useUsernameStatus'
 import { applyServerErrors, errorMessage } from '@/lib/applyServerErrors'
 import { farmerFormSchema } from '@/schemas/records.schema'
+import { formatPhone, phoneDigits } from '@/lib/format'
 
 const FIELDS = ['firstName', 'middleName', 'lastName', 'username', 'contactNumber', 'email', 'validId', 'landProof', 'associationId']
 const ref = (doc) => doc && { url: doc.url, publicId: doc.publicId }
@@ -26,7 +27,7 @@ const toForm = (f) => ({
   middleName: f?.middleName ?? '',
   lastName: f?.lastName ?? '',
   username: f?.username ?? '',
-  contactNumber: f?.contactNumber ?? '',
+  contactNumber: phoneDigits(f?.contactNumber),
   email: f?.email ?? '',
 })
 const LABELS = {
@@ -34,7 +35,7 @@ const LABELS = {
   middleName: 'Middle name',
   lastName: 'Last name',
   username: { label: 'Username', format: (v) => `@${v}` },
-  contactNumber: 'Contact number',
+  contactNumber: { label: 'Contact number', format: formatPhone },
   email: 'Email',
   validId: { label: 'Valid ID', sensitive: true }, // documents never show in a diff
   landProof: { label: 'Proof of land ownership', sensitive: true },
@@ -159,7 +160,7 @@ function FarmerFields({ formId, create, update, farmer, association, onClose, on
         onPick={(name) => setValue('username', name, { shouldValidate: true, shouldDirty: true })}
         registration={register('username', USERNAME_INPUT)}
       />
-      <TextField id="fm-phone" label="Contact number" type="tel" placeholder="09XX XXX XXXX" error={errors.contactNumber?.message} {...register('contactNumber')} />
+      <TextField id="fm-phone" label="Contact number" phone error={errors.contactNumber?.message} {...register('contactNumber')} />
       <TextField
         id="fm-email"
         label="Email"

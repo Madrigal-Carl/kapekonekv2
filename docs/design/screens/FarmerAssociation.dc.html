@@ -45,6 +45,7 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid #7B4A2
 .kk-pv-thumb{width:44px !important;height:44px !important}
 .kk-pv-text{top:0 !important;left:0 !important;transform:none !important;width:100% !important;max-width:none !important;height:100vh;max-height:none !important;border-radius:0 !important}
 }
+@media (max-width: 1100px){.kk-join{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:none !important}.kk-join>*{grid-column:1 !important;grid-row:auto !important}}
 </style>
 </helmet>
 <div style="position: relative; width: 100%; min-height: 1500px; background: #F5F0EA; display: flex; align-items: stretch">
@@ -147,21 +148,32 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid #7B4A2
       </sc-if>
 
       <sc-if value="{{ noAssoc }}" hint-placeholder-val="{{ false }}">
-        <section style="background: #FFFFFF; border: 1px solid #E7DCCD; border-radius: 10px; padding: 32px; display: flex; flex-wrap: wrap; gap: 36px">
-          <div style="flex: 1 1 300px">
-            <span aria-hidden="true" style="width: 56px; height: 56px; display: grid; place-items: center; border-radius: 14px; background: #F7EFE4; color: #7B4A2A"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"></path></svg></span>
-            <h2 style="margin: 16px 0 0; font-size: 22px; font-weight: 600">You’re not in an association yet</h2>
-            <p style="margin: 8px 0 0; font-size: 14px; color: #4A3A30; line-height: 1.65">Join yours to sell any amount of beans to Kaluppa, chat with co-farmers and get help from your Group Manager. Until then you can sell up to 5 kg.</p>
-            <div style="margin-top: 16px; padding: 14px 16px; border-radius: 8px; background: #FBF3E3; border: 1px solid #EBD3A6; font-size: 13px; color: #5C3D0E"><strong>Selling limit:</strong> 3 of 5 kg used</div>
+        <section aria-labelledby="join-h" style="background: #FFFFFF; border: 1px solid #E7DCCD; border-radius: 10px">
+          <div style="padding: 28px 28px 0; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 32px">
+            <div style="flex: 1 1 360px; max-width: 640px">
+              <span aria-hidden="true" style="width: 46px; height: 46px; display: grid; place-items: center; border-radius: 10px; background: #F7EFE4; color: #7B4A2A"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"></path></svg></span>
+              <h2 id="join-h" style="margin: 14px 0 0; font-size: 21px; font-weight: 600">You’re not in an association yet</h2>
+              <p style="margin: 6px 0 0; font-size: 14px; color: #4A3A30; line-height: 1.65">Your Group Manager checks your documents and approves you. Until then you can still record your farms and sell up to 5 kg of beans to Kaluppa.</p>
+            </div>
+            <div style="padding: 12px 14px; border-radius: 8px; background: #FBF3E3; border: 1px solid #EBD3A6; font-size: 13px; color: #5C3D0E"><strong>Selling limit:</strong> 3 of 5 kg used</div>
           </div>
-          <div style="flex: 1 1 420px"><div style="display: flex; flex-direction: column; gap: 18px">
+          <div class="kk-join" style="padding: 24px 28px 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 16px 32px">
+            <div style="grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 16px">
               <div style="position: relative; z-index: 6"><dc-import name="SearchSelect" label="Association" icon="tag" placeholder="Choose your association" search-placeholder="Search by name or town" options="{{ assocOpts }}" value="{{ joinAssoc }}" on-pick="{{ pickJoin }}" hint-size="100%,70px"></dc-import></div>
-<div><span style="display: block; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #4A3A30; font-weight: 500">Or pick one on the map</span><div style="margin-top: 6px; position: relative; z-index: 1"><dc-import name="MiniMap" aria-label="Map of active associations. Choose a pin to pick that association." pins="{{ assocPins }}" selected-id="{{ assocId }}" on-pin="{{ pinAssoc }}" highlight="{{ assocHl }}" controls="{{ true }}" hint-size="100%,400px"></dc-import></div><p style="margin: 6px 0 0; font-size: 12px; color: #6B5A4E; line-height: 1.5">Pins mark the active associations. Picking a pin selects it above; the shaded area is its town.</p></div>
-              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
-                <sc-for list="{{ joinDocs }}" as="jd" hint-placeholder-count="2"><button type="button" onClick="{{ jd.toggle }}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 14px; border: 1.5px dashed {{ jd.border }}; border-radius: 8px; background: {{ jd.bg }}; color: #4A3A30; font: inherit; font-size: 12.5px; cursor: pointer; text-align: center"><strong style="color: #7B4A2A; font-size: 13.5px">{{ jd.title }}</strong>{{ jd.sub }}</button></sc-for>
+              <sc-if value="{{ joinHasAssoc }}" hint-placeholder-val="{{ false }}"><p style="margin: -6px 0 0; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #4A3A30"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#7B4A2A" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>{{ joinNote }}</p></sc-if>
+            </div>
+            <div style="grid-column: 2; grid-row: 1 / span 2; align-self: start"><div><span style="display: block; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #4A3A30; font-weight: 500">Or pick one on the map</span><div style="margin-top: 6px; position: relative; z-index: 1"><dc-import name="MiniMap" aria-label="Map of active associations. Choose a pin to pick that association." pins="{{ assocPins }}" selected-id="{{ assocId }}" on-pin="{{ pinAssoc }}" highlight="{{ assocHl }}" controls="{{ true }}" hint-size="100%,400px"></dc-import></div><p style="margin: 6px 0 0; font-size: 12px; color: #6B5A4E; line-height: 1.5">Pins mark the active associations. Picking a pin selects it above; the shaded area is its town.</p></div></div>
+            <div style="grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 16px">
+              <div class="kk-g2" style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+                <sc-for list="{{ joinDocs }}" as="jd" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 8px; min-height: 100%"><span style="display: block; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #4A3A30; font-weight: 500">{{ jd.label }}</span><button type="button" onClick="{{ jd.toggle }}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; justify-content: center; padding: 20px 14px; border: 1.5px dashed {{ jd.border }}; border-radius: 8px; background: {{ jd.bg }}; color: #4A3A30; font: inherit; font-size: 12.5px; cursor: pointer; text-align: center"><strong style="color: #7B4A2A; font-size: 13.5px">{{ jd.title }}</strong>{{ jd.sub }}</button></div></sc-for>
               </div>
-              <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{ sendJoin }}" style="display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 5px; border: 1px solid #7B4A2A; background: #7B4A2A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ joinCta }}</button></div>
-            </div></div>
+              <p style="margin: 0; font-size: 12px; color: #6B5A4E; line-height: 1.5">Valid ID: any government ID with your name and photo. Proof of land ownership: title, tax declaration or a signed letter from the barangay.</p>
+            </div>
+          </div>
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 28px; border-top: 1px solid #EFE6DA; background: #FBF8F4; border-radius: 0 0 10px 10px">
+            <span style="font-size: 12px; color: #6B5A4E">Choose an association and add both documents to send your request.</span>
+            <button type="button" onClick="{{ sendJoin }}" style="margin-left: auto; display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 5px; border: 1px solid #7B4A2A; background: #7B4A2A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ joinCta }}</button>
+          </div>
         </section>
       </sc-if>
     </main>
@@ -210,8 +222,8 @@ class Component extends DCLogic {
       request: () => this.setState({ sent: true }), withdraw: () => this.setState({ sent: false, target: null }),
       noTransfer: !s.sent, hasTransfer: s.sent, targetName: s.target ? s.target.split(' · ')[0] : '',
       withdrawReq: () => this.setState({ withdrawn: true }),
-      assocOpts: ['Santa Cruz Coffee Growers · Santa Cruz', 'Boac Highland Farmers · Boac', 'Gasan Coffee Circle · Gasan'], joinAssoc: s.joinAssoc, pickJoin: (v) => this.setState({ joinAssoc: v }),
-      joinDocs: [['jid', 'Valid ID', s.jid], ['jland', 'Proof of land ownership', s.jland]].map(([k, t, on]) => ({ title: on ? '✓ ' + t : 'Upload ' + t.toLowerCase(), sub: on ? (k === 'jid' ? 'philsys-id.jpg · 1.8 MB · tap to replace' : 'land-title.pdf · 3.2 MB · tap to replace') : 'Photo up to 5 MB or PDF up to 10 MB', bg: on ? '#F2F9F3' : '#FFFFFF', border: on ? '#7FB08E' : '#DCCBB5', toggle: () => this.setState({ [k]: !on }) })),
+      assocOpts: ['Santa Cruz Coffee Growers · Santa Cruz', 'Boac Highland Farmers · Boac', 'Gasan Coffee Circle · Gasan'], joinAssoc: s.joinAssoc, joinHasAssoc: !!s.joinAssoc, joinNote: s.joinAssoc && s.joinAssoc.startsWith('Gasan') ? 'No Group Manager yet — Kaluppa will review your request' : 'Group Manager: ' + (s.joinAssoc && s.joinAssoc.startsWith('Boac') ? 'Mario Santos' : 'Liza Ramos') + ' · reviews within a few days', pickJoin: (v) => this.setState({ joinAssoc: v }),
+      joinDocs: [['jid', 'Valid ID', s.jid], ['jland', 'Proof of land ownership', s.jland]].map(([k, t, on]) => ({ label: t, title: on ? '✓ ' + t : 'Upload ' + t.toLowerCase(), sub: on ? (k === 'jid' ? 'philsys-id.jpg · 1.8 MB · tap to replace' : 'land-title.pdf · 3.2 MB · tap to replace') : 'Photo up to 5 MB or PDF up to 10 MB', bg: on ? '#F2F9F3' : '#FFFFFF', border: on ? '#7FB08E' : '#DCCBB5', toggle: () => this.setState({ [k]: !on }) })),
       joinCta: 'Send request', sendJoin: () => this.setState({ withdrawn: false })
     };
   }

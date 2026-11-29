@@ -145,6 +145,7 @@ export function Farms() {
         emptyState={params.status === 'archived' ? { title: 'No archived farms' } : { title: 'No farms yet', text: 'Add a farm to start recording its trees and harvests.' }}
         searchPlaceholder="Search property no. or barangay"
         sortKey="farm"
+        sortDir="descending"
         minWidth={audience === 'farmer' ? 760 : 980}
         selectedId={params.open}
       />

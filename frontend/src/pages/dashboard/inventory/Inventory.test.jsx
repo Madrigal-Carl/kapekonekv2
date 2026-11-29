@@ -110,7 +110,8 @@ describe('Inventory', () => {
   it('archives from the row action after the modal', async () => {
     renderAt('/dashboard/inventory')
     const table = await screen.findByRole('region', { name: 'Products' })
-    fireEvent.click((await within(table).findAllByRole('button', { name: /Archive Barako/ }))[0])
+    fireEvent.click((await within(table).findAllByRole('button', { name: /Actions for Barako/ }))[0])
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Archive' }))
     const modal = await screen.findByRole('dialog')
     expect(within(modal).getByText('Archive Barako Medium Roast?')).toBeTruthy()
     fireEvent.click(within(modal).getByRole('button', { name: 'Archive product' }))

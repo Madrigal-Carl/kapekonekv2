@@ -6,18 +6,18 @@ import { UsernameField } from '@/components/auth/UsernameField'
 import { TermsModal } from '@/components/legal/TermsModal'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
-import { Eyebrow } from '@/components/ui/Eyebrow'
-import { IconCircleAlert } from '@/components/ui/icons'
+import { IconChevronLeft, IconCircleAlert } from '@/components/ui/icons'
 import { FieldHint, Input, Label } from '@/components/ui/Input'
 import { PasswordInput, PasswordRule } from '@/components/ui/PasswordInput'
 import { RadioCard } from '@/components/ui/RadioCard'
 import { useRegister } from '@/hooks/useAuth'
 import { USERNAME_INPUT, useUsernameStatus } from '@/hooks/useUsernameStatus'
-import { AuthLayout } from '@/layouts/AuthLayout'
+import { AuthHeading, AuthLayout } from '@/layouts/AuthLayout'
 import { applyServerErrors, errorMessage } from '@/lib/applyServerErrors'
 import { cn } from '@/lib/cn'
 import { registerSchema } from '@/schemas/auth.schema'
 import { PASSWORD_RULE } from '@/schemas/rules'
+import { PhoneInput } from '@/components/ui/PhoneInput'
 
 const PANEL = {
   eyebrow: 'Join KapeKonek',
@@ -53,9 +53,12 @@ export function Register() {
   const formError = signup.isError && !Object.keys(signup.error.response?.data?.errors ?? {}).length ? errorMessage(signup.error) : null
 
   return (
-    <AuthLayout panel={PANEL} width="max-w-[480px]">
-      <Eyebrow>Create account</Eyebrow>
-      <h1 className="mt-3 text-[28px] font-medium leading-[1.15] tracking-[-0.02em]">Create your account</h1>
+    <AuthLayout panel={PANEL}>
+      <Link to="/" className="inline-flex items-center gap-1 text-[13px] text-ink-3 no-underline">
+        <IconChevronLeft aria-hidden="true" className="size-4" strokeWidth={2} />
+        Back to KapeKonek
+      </Link>
+      <AuthHeading className="mt-7" eyebrow="Create account" title="Create your account" />
 
       {formError && <Alert tone="danger" className="mt-6">{formError}</Alert>}
 
@@ -108,7 +111,7 @@ export function Register() {
         {role === 'farmer' && (
           <div>
             <Label htmlFor="contactNumber">Contact number</Label>
-            <Input id="contactNumber" type="tel" inputMode="tel" autoComplete="tel" placeholder="09XX XXX XXXX" className="mt-2" invalid={Boolean(errors.contactNumber)} aria-describedby="contactNumber-error" {...register('contactNumber')} />
+            <PhoneInput id="contactNumber" className="mt-2" invalid={Boolean(errors.contactNumber)} aria-describedby="contactNumber-error" {...register('contactNumber')} />
             <FieldHint id="contactNumber-error" error={errors.contactNumber?.message} />
           </div>
         )}

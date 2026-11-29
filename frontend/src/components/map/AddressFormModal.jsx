@@ -17,8 +17,9 @@ import { useBarangayPoint, usePointQuote, useReverseGeocode } from '@/hooks/useG
 import { useDeliveryInfo, useLocations } from '@/hooks/useSettings'
 import { applyServerErrors, errorMessage } from '@/lib/applyServerErrors'
 import { cn } from '@/lib/cn'
-import { formatPeso, formatPhone } from '@/lib/format'
+import { formatPeso, formatPhone, phoneDigits } from '@/lib/format'
 import { ADDRESS_LABELS, addressSchema } from '@/schemas/address.schema'
+import { PhoneInput } from '@/components/ui/PhoneInput'
 
 // mapbox-gl is large: load it only when an address form opens.
 const MapPicker = lazy(() => import('./MapPicker').then((m) => ({ default: m.MapPicker })))
@@ -33,7 +34,7 @@ const LABELS = {
   label: 'Label',
   customLabel: 'Label name',
   recipientName: 'Recipient name',
-  phone: 'Contact number',
+  phone: { label: 'Contact number', format: formatPhone },
   municipality: 'Municipality',
   barangay: 'Barangay',
   street: 'Street, house number or landmark',
@@ -45,7 +46,7 @@ const emptyAddress = (user) => ({
   label: 'Home',
   customLabel: '',
   recipientName: user ? `${user.firstName} ${user.lastName}`.trim() : '',
-  phone: formatPhone(user?.contactNumber ?? ''),
+  phone: phoneDigits(user?.contactNumber ?? ''),
   municipality: '',
   barangay: '',
   street: '',
@@ -96,7 +97,7 @@ export function AddressFormModal({ address, user, onClose, onSaved }) {
 
   const farmer = useCan('farms.manage') // the Farm label (server checks it too)
   const initial = useMemo(
-    () => (address ? { ...emptyAddress(), ...address, customLabel: address.customLabel ?? '', phone: formatPhone(address.phone) } : emptyAddress(user)),
+    () => (address ? { ...emptyAddress(), ...address, customLabel: address.customLabel ?? '', phone: phoneDigits(address.phone) } : emptyAddress(user)),
     [address, user],
   )
   const { register, control, handleSubmit, setValue, getValues, setError, getFieldState, formState: { errors } } = useForm({
@@ -223,7 +224,7 @@ export function AddressFormModal({ address, user, onClose, onSaved }) {
             </div>
             <div>
               <Label htmlFor={`${id}-phone`}>Phone</Label>
-              <Input id={`${id}-phone`} className="mt-1.5 py-2.5" inputMode="tel" autoComplete="tel" invalid={Boolean(errors.phone)} aria-describedby={`${id}-phone-hint`} {...register('phone')} />
+              <PhoneInput id={`${id}-phone`} className="mt-1.5" invalid={Boolean(errors.phone)} aria-describedby={`${id}-phone-hint`} {...register('phone')} />
               <FieldHint id={`${id}-phone-hint`} error={errors.phone?.message} />
             </div>
             <div>

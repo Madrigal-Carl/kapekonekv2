@@ -40,7 +40,8 @@ export function listFarms({ scope, q, status = 'active', municipality, ownerType
     ...(farmerId && { owner: farmerId }),
     ...(q && { $and: [{ $or: [{ propertyNumber: q }, { barangay: q }, { street: q }] }] }),
   };
-  return pageList(Farm.find(filter).sort({ propertyNumber: 1, _id: 1 }).populate(POPULATE), { page, limit });
+  // Latest first: property numbers count up (TCT-<year>-<seq>), so the newest farm leads.
+  return pageList(Farm.find(filter).sort({ propertyNumber: -1, _id: -1 }).populate(POPULATE), { page, limit });
 }
 
 /** @returns {Promise<object|null>} the updated farm, populated */

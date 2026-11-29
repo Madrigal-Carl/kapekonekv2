@@ -36,6 +36,7 @@ import { formatDate, formatDateTime } from '@/lib/date'
 import { groupManagerFormSchema } from '@/schemas/records.schema'
 import { FormFooter } from '../farmers/FarmerForm'
 import { DashPage } from '../overview/Overview'
+import { formatPhone, phoneDigits } from '@/lib/format'
 
 const PAGE_SIZE = 10
 const STATUS_OPTIONS = [
@@ -182,7 +183,7 @@ const toForm = (g) => ({
   middleName: g?.middleName ?? '',
   lastName: g?.lastName ?? '',
   username: g?.username ?? '',
-  contactNumber: g?.contactNumber ?? '',
+  contactNumber: phoneDigits(g?.contactNumber),
   email: g?.email ?? '',
   associationId: g?.association?.id ?? null,
 })
@@ -221,7 +222,7 @@ function GroupManagerFields({ formId, gm, create, update, onClose, onUnchanged }
     middleName: 'Middle name',
     lastName: 'Last name',
     username: { label: 'Username', format: (v) => `@${v}` },
-    contactNumber: 'Contact number',
+    contactNumber: { label: 'Contact number', format: formatPhone },
     email: 'Email',
     associationId: { label: 'Association', format: associationName },
   })
@@ -276,7 +277,7 @@ function GroupManagerFields({ formId, gm, create, update, onClose, onUnchanged }
         onPick={(name) => setValue('username', name, { shouldValidate: true, shouldDirty: true })}
         registration={register('username', USERNAME_INPUT)}
       />
-      <TextField id="gm-phone" label="Contact number" type="tel" placeholder="09XX XXX XXXX" error={errors.contactNumber?.message} {...register('contactNumber')} />
+      <TextField id="gm-phone" label="Contact number" phone error={errors.contactNumber?.message} {...register('contactNumber')} />
       <TextField id="gm-email" label="Email" type="email" placeholder="name@gmail.com" hint="Required. They must verify this email before they can use their account." error={errors.email?.message} {...register('email')} />
       {!gm && <DefaultPasswordField id="gm-password" who="Group Manager" />}
       {gm && canReset && <ResetPasswordBox first={gm.firstName} pending={reset.isPending} onReset={onReset} />}

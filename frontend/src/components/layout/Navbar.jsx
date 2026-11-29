@@ -28,7 +28,8 @@ export function Navbar() {
 
   return (
     <header data-sticky-bar className="sticky top-0 z-40 h-16 w-full border-b border-sand bg-white/94 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
+      {/* The landing page spans the full width with the dashboard top bar's side padding. */}
+      <div className={cn('mx-auto flex h-16 items-center justify-between gap-2 sm:gap-4', pathname === '/' ? 'px-6 max-[960px]:px-4' : 'max-w-[1280px] px-4 sm:px-8')}>
         <div className="flex items-center gap-10">
           <Link to="/" aria-label="KapeKonek home" className="flex items-center gap-2.5 text-ink no-underline hover:text-ink">
             <span className="grid size-[34px] place-items-center rounded-card bg-espresso text-caramel-light">

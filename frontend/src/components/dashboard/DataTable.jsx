@@ -1,5 +1,6 @@
-import { IconApprove, IconArchive, IconChevronLeft, IconChevronRight, IconChevronUp, IconCircleX, IconEdit, IconHide, IconReject, IconReply, IconRestore, IconReview, IconSearch, IconShow, IconTree, IconView } from '@/components/ui/icons'
-import { useState } from 'react'
+import { IconApprove, IconArchive, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp, IconCircleX, IconEdit, IconHide, IconMore, IconReject, IconReply, IconRestore, IconReview, IconSearch, IconShow, IconTree, IconView } from '@/components/ui/icons'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/Button'
 import { SearchSelect } from '@/components/ui/SearchSelect'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -23,8 +24,113 @@ const ACTIONS = {
   unhide: ['Show again', IconShow],
   reply: ['Reply', IconReply],
 }
-const RowIcon = ({ icon: Icon }) => <Icon aria-hidden="true" className="size-[17px]" strokeWidth={1.9} />
 const DESTRUCTIVE = new Set(['archive', 'reject', 'cancel', 'hide'])
+
+const actionTone = (key) => (DESTRUCTIVE.has(key) ? 'text-logout' : key === 'approve' ? 'text-success-ink' : 'text-ink-2')
+const ITEM_H = 38
+
+/**
+ * One "⋯" button per row; its menu lists the row's actions. The menu is portalled and fixed so the table's
+ * horizontal scroll can't clip it, and it opens upward when there's no room below. Esc, a click outside,
+ * scrolling or resizing closes it; arrow keys, Home and End move between items.
+ */
+function RowActions({ keys, row, onAction }) {
+  const [pos, setPos] = useState(null)
+  const trigger = useRef(null)
+  const menu = useRef(null)
+  const close = useCallback((refocus) => {
+    setPos(null)
+    if (refocus) trigger.current?.focus()
+  }, [])
+
+  useEffect(() => {
+    if (!pos) return undefined
+    menu.current?.querySelector('[role="menuitem"]')?.focus({ preventScroll: true })
+    const onDown = (e) => !menu.current?.contains(e.target) && !trigger.current?.contains(e.target) && close()
+    const onScroll = (e) => !menu.current?.contains(e.target) && close()
+    const onResize = () => close()
+    document.addEventListener('mousedown', onDown)
+    window.addEventListener('scroll', onScroll, true)
+    window.addEventListener('resize', onResize)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      window.removeEventListener('scroll', onScroll, true)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [pos, close])
+
+  const open = () => {
+    const r = trigger.current.getBoundingClientRect()
+    const height = keys.length * ITEM_H + 10
+    const right = window.innerWidth - r.right
+    setPos(window.innerHeight - r.bottom < height + 8 && r.top > height ? { right, bottom: window.innerHeight - r.top + 4 } : { right, top: r.bottom + 4 })
+  }
+
+  const onKeyDown = (e) => {
+    const items = [...menu.current.querySelectorAll('[role="menuitem"]')]
+    const at = items.indexOf(document.activeElement)
+    const go = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[e.key]
+    if (e.key === 'Escape' || e.key === 'Tab') {
+      e.preventDefault()
+      close(true)
+    } else if (go !== undefined) {
+      e.preventDefault()
+      items[(go + items.length) % items.length]?.focus()
+    }
+  }
+
+  const label = row.label ? `Actions for ${row.label}` : 'Actions'
+  return (
+    <>
+      <Button
+        ref={trigger}
+        variant="ghost"
+        size="sm"
+        iconOnly
+        aria-label={label}
+        title="Actions"
+        aria-haspopup="menu"
+        aria-expanded={Boolean(pos)}
+        onClick={() => (pos ? close() : open())}
+        className={cn('text-ink-2 hover:bg-crema hover:text-ink-2', pos && 'bg-crema')}
+      >
+        <IconMore aria-hidden="true" className="size-[18px]" strokeWidth={2.2} />
+      </Button>
+      {pos &&
+        createPortal(
+          <div
+            ref={menu}
+            role="menu"
+            aria-label={label}
+            onKeyDown={onKeyDown}
+            style={pos}
+            className="fixed z-50 min-w-[180px] rounded-lg border border-sand bg-white p-1 text-left shadow-[0_14px_30px_-14px_rgba(43,26,18,0.45)]"
+          >
+            {keys.map((key) => {
+              const [text, Icon] = ACTIONS[key]
+              return (
+                <Button
+                  variant="bare"
+                  key={key}
+                  role="menuitem"
+                  tabIndex={-1}
+                  onClick={() => {
+                    close(true)
+                    onAction?.(key, row)
+                  }}
+                  className={cn('flex min-h-[38px] w-full items-center gap-2.5 rounded-[5px] border-0 bg-transparent px-3 text-left text-[13px] font-medium hover:bg-cream focus-visible:bg-cream', actionTone(key))}
+                >
+                  <Icon aria-hidden="true" className="size-4" strokeWidth={1.9} />
+                  {text}
+                </Button>
+              )
+            })}
+          </div>,
+          document.body,
+        )}
+    </>
+  )
+}
 
 /** Page buttons: all when ≤ 7, else first, last and the current ± 1 with gaps. */
 function pageList(page, pages) {
@@ -84,7 +190,7 @@ function CardHead({ column, value }) {
 
 /**
  * Every management list (DataTable.dc.html, DESIGN §8.2): search left; "Clear filters", then Status, then plain dropdowns right;
- * person / pill / two-line / mono / strong / muted cells; icon row actions; "Showing a–b of n" and numbered pages.
+ * person / pill / two-line / mono / strong / muted cells; a "⋯" row-actions menu; "Showing a–b of n" and numbered pages.
  * State lives in the URL through `query` (useTableParams). Below 720px the toolbar stacks and rows become cards (DESIGN §8.6).
  * @param {{
  *   query: ReturnType<typeof import('@/hooks/useTableParams').useTableParams>,
@@ -95,7 +201,7 @@ function CardHead({ column, value }) {
  *   actions?: string[] | ((row: object) => string[]), onAction?: (action: string, row: object) => void,
  *   total?: number, pageSize?: number, loading?: boolean, error?: unknown, onRetry?: () => void,
  *   emptyState?: { title: string, text?: string }, searchPlaceholder?: string, minWidth?: number, selectedId?: string, ariaLabel?: string,
- *   sortKey?: string, // the column the server sorts by, ascending (Change 08): up arrow + aria-sort
+ *   sortKey?: string, sortDir?: 'ascending'|'descending', // the column the server sorts by: arrow + aria-sort
  * }} props
  */
 export function DataTable({
@@ -117,6 +223,7 @@ export function DataTable({
   selectedId,
   ariaLabel = 'Records',
   sortKey,
+  sortDir = 'ascending',
 }) {
   const { params, set, clear } = query
   const [draft, setDraft] = useState(params.q)
@@ -129,8 +236,6 @@ export function DataTable({
   const searching = Boolean(params.q) || filtered
   const phone = useMediaQuery('(max-width: 720px)')
   const keysFor = (row) => row.actions ?? (typeof actions === 'function' ? actions(row) : actions)
-  const actionLabel = (key, row) => `${ACTIONS[key][0]} ${row.label ?? ''}`.trim()
-  const actionTone = (key) => (DESTRUCTIVE.has(key) ? 'text-logout hover:text-logout' : key === 'approve' ? 'text-success-ink hover:text-success-ink' : 'text-ink-2 hover:text-ink-2')
 
   return (
     <section aria-label={ariaLabel} className="rounded-card border border-sand bg-white text-ink">
@@ -188,7 +293,12 @@ export function DataTable({
             {!loading &&
               list.map((row) => (
                 <li key={row.id} className={cn('rounded-card border bg-white p-3.5', row.id === selectedId ? 'border-roast' : 'border-sand')}>
-                  <CardHead column={columns[0]} value={row[columns[0].key]} />
+                  <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1">
+                      <CardHead column={columns[0]} value={row[columns[0].key]} />
+                    </div>
+                    {keysFor(row).length > 0 && <RowActions keys={keysFor(row)} row={row} onAction={onAction} />}
+                  </div>
                   <dl className="m-0 mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-[7px] text-[13px]">
                     {columns.slice(1).map((c) => (
                       <div key={c.key} className="contents">
@@ -199,26 +309,6 @@ export function DataTable({
                       </div>
                     ))}
                   </dl>
-                  {keysFor(row).length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-skeleton pt-2.5">
-                      {keysFor(row).map((key) => {
-                        const Icon = ACTIONS[key][1]
-                        return (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            key={key}
-                            aria-label={actionLabel(key, row)}
-                            onClick={() => onAction?.(key, row)}
-                            className={cn('min-h-[38px] flex-1 gap-1.5 border-sand px-2.5 text-[13px]', actionTone(key))}
-                          >
-                            <Icon aria-hidden="true" className="size-[15px]" strokeWidth={1.9} />
-                            {ACTIONS[key][0]}
-                          </Button>
-                        )
-                      })}
-                    </div>
-                  )}
                 </li>
               ))}
           </ul>
@@ -230,11 +320,11 @@ export function DataTable({
                   <th
                     key={c.key}
                     scope="col"
-                    aria-sort={sortKey ? (c.key === sortKey ? 'ascending' : 'none') : undefined}
+                    aria-sort={sortKey ? (c.key === sortKey ? sortDir : 'none') : undefined}
                     className={cn('whitespace-nowrap border-b border-sand-soft px-3.5 py-[11px] text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3', c.align === 'right' ? 'text-right' : 'text-left')}
                   >
                     {c.label}
-                    {c.key === sortKey && <IconChevronUp aria-hidden="true" className="ml-1 inline size-3 align-[-1px] text-roast" strokeWidth={2.4} />}
+                    {c.key === sortKey && (sortDir === 'descending' ? <IconChevronDown aria-hidden="true" className="ml-1 inline size-3 align-[-1px] text-roast" strokeWidth={2.4} /> : <IconChevronUp aria-hidden="true" className="ml-1 inline size-3 align-[-1px] text-roast" strokeWidth={2.4} />)}
                   </th>
                 ))}
                 <th scope="col" className="border-b border-sand-soft px-3.5 py-[11px] text-right text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">Actions</th>
@@ -261,20 +351,7 @@ export function DataTable({
                       </td>
                     ))}
                     <td data-label="Actions" className="whitespace-nowrap px-2.5 py-2 text-right">
-                      {keysFor(row).map((key) => (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          iconOnly
-                          key={key}
-                          aria-label={actionLabel(key, row)}
-                          title={ACTIONS[key][0]}
-                          onClick={() => onAction?.(key, row)}
-                          className={cn('hover:bg-crema', actionTone(key))}
-                        >
-                          <RowIcon icon={ACTIONS[key][1]} />
-                        </Button>
-                      ))}
+                      {keysFor(row).length > 0 && <RowActions keys={keysFor(row)} row={row} onAction={onAction} />}
                     </td>
                   </tr>
                 ))}

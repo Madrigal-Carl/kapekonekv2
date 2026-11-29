@@ -14,6 +14,7 @@ import { useDeliveryInfo } from '@/hooks/useSettings'
 import { applyServerErrors, errorMessage } from '@/lib/applyServerErrors'
 import { cn } from '@/lib/cn'
 import { CONTACT_MESSAGE_MAX, CONTACT_TOPICS, contactSchema } from '@/schemas/rules'
+import { PhoneInput } from '@/components/ui/PhoneInput'
 
 const MapPicker = lazy(() => import('@/components/map/MapPicker').then((m) => ({ default: m.MapPicker })))
 const FIELDS = ['name', 'email', 'phone', 'topic', 'orderNumber', 'message']
@@ -178,7 +179,7 @@ export function Contact() {
                   </div>
                   <div className="grid grid-cols-2 gap-[18px] max-[760px]:grid-cols-1">
                     <Field id="cphone" label="Contact number" extra={optional} error={errors.phone?.message}>
-                      <Input id="cphone" type="tel" autoComplete="tel" placeholder="09XX XXX XXXX" maxLength={13} className="mt-1.5 min-h-11" invalid={Boolean(errors.phone)} aria-describedby="cphone-e" {...register('phone')} />
+                      <PhoneInput id="cphone" className="mt-1.5" invalid={Boolean(errors.phone)} aria-describedby="cphone-e" {...register('phone')} />
                     </Field>
                     <Controller
                       name="topic"

@@ -25,11 +25,12 @@ import { useDeliveryInfo, usePaymentSettings } from '@/hooks/useSettings'
 import { addressLabel, addressLine, quoteErrorText } from '@/lib/address'
 import { applyServerErrors, errorMessage } from '@/lib/applyServerErrors'
 import { cn } from '@/lib/cn'
-import { formatPeso, formatPhone, quantityWords } from '@/lib/format'
+import { formatPeso, formatPhone, phoneDigits, quantityWords } from '@/lib/format'
 import { checkoutSchema } from '@/schemas/order.schema'
 import { useCartDrawer } from '@/stores/cart.store'
 import { imageUrl } from '@/lib/image'
 import { ProductImage } from '@/components/product/ProductImage'
+import { PhoneInput } from '@/components/ui/PhoneInput'
 
 const FIELDS = ['addressId', 'contactPhone', 'provider', 'receipt', 'note']
 const etaText = (eta) => (eta ? `${format(new Date(eta.from), 'MMM d')} – ${format(new Date(eta.to), 'MMM d')}` : null)
@@ -147,7 +148,7 @@ export function Checkout() {
 
   const { register, control, handleSubmit, setValue, setError, formState: { errors } } = useForm({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { method: 'delivery', addressId: '', contactPhone: formatPhone(user?.contactNumber ?? ''), paymentMethod: 'e_wallet', provider: '', receipt: null, note: '' },
+    defaultValues: { method: 'delivery', addressId: '', contactPhone: phoneDigits(user?.contactNumber ?? ''), paymentMethod: 'e_wallet', provider: '', receipt: null, note: '' },
   })
   const [method, addressId, paymentMethod, provider, receipt] = useWatch({ control, name: ['method', 'addressId', 'paymentMethod', 'provider', 'receipt'] })
 
@@ -322,13 +323,11 @@ export function Checkout() {
                 </div>
                 <div>
                   <Label htmlFor="contact-phone">Contact number</Label>
-                  <input
+                  <PhoneInput
                     id="contact-phone"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    aria-invalid={Boolean(errors.contactPhone) || undefined}
+                    invalid={Boolean(errors.contactPhone)}
                     aria-describedby="contact-phone-hint"
-                    className={cn(inputClasses, 'mt-2 max-w-[340px]')}
+                    className="mt-2 max-w-[340px]"
                     {...register('contactPhone')}
                   />
                   <FieldHint id="contact-phone-hint" error={errors.contactPhone?.message}>

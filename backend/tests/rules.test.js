@@ -23,12 +23,18 @@ describe('shared rules', () => {
   ])('username %s → %s', (value, expected) => expect(ok(usernameRule, value)).toBe(expected));
 
   it.each([
+    ['917 555 0102', true],
     ['0917 555 0102', true],
-    ['+639175550102', false],
+    ['+639175550102', true],
+    ['8175550102', false],
+    ['917555010', false],
+    ['91755501023', false],
   ])('phone %s → %s', (value, expected) => expect(ok(phoneRule, value)).toBe(expected));
 
-  it('strips spaces from phone numbers', () => {
+  it('stores every accepted form as 09XXXXXXXXX', () => {
+    expect(phoneRule.parse('917 555 0102')).toBe('09175550102');
     expect(phoneRule.parse('0917 555 0102')).toBe('09175550102');
+    expect(phoneRule.parse('+639175550102')).toBe('09175550102');
   });
 
   it.each([

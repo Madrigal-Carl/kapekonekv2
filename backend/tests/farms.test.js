@@ -131,8 +131,8 @@ describe('who sees which farms', () => {
   it('Kaluppa lists every farm and filters by owner type, town and search', async () => {
     const all = await listOf(kaluppa);
     expect(all).toHaveLength(7);
-    // Change 08: by property number, ascending, by default.
-    expect(all.map((f) => f.propertyNumber)).toEqual(all.map((f) => f.propertyNumber).sort());
+    // Latest first: by property number, descending, by default.
+    expect(all.map((f) => f.propertyNumber)).toEqual(all.map((f) => f.propertyNumber).sort().reverse());
     expect(lots(await listOf(kaluppa, '?ownerType=kaluppa'))).toEqual(['kalManaged', 'kalOpen']);
     expect(lots(await listOf(kaluppa, '?municipality=Boac'))).toEqual(['ben']);
     expect(lots(await listOf(kaluppa, '?q=matalaba'))).toEqual(['ana2']);

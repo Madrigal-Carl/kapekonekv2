@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { IconArrowRight } from '@/components/ui/icons'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import { IconChevronLeft } from '@/components/ui/icons'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { FieldHint, Input, Label } from '@/components/ui/Input'
@@ -31,8 +31,9 @@ export function Login() {
 
   return (
     <AuthLayout panel={PANEL}>
-      <Link to="/" className="inline-flex items-center gap-1.5 text-[13px] text-ink-3 no-underline">
-        ← Back to KapeKonek
+      <Link to="/" className="inline-flex items-center gap-1 text-[13px] text-ink-3 no-underline">
+        <IconChevronLeft aria-hidden="true" className="size-4" strokeWidth={2} />
+        Back to KapeKonek
       </Link>
       <AuthHeading className="mt-7" eyebrow="Account access" title="Sign in to KapeKonek">
         Welcome back. Pick up where you left off.
@@ -77,7 +78,6 @@ export function Login() {
         </label>
         <Button size="lg" type="submit" loading={login.isPending}>
           Sign in
-          {!login.isPending && <IconArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />}
         </Button>
       </form>
       <p className="mt-6 border-t border-sand-soft pt-5 text-center text-sm text-ink-2">
