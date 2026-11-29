@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer'
 import { expect, test } from '@playwright/test'
 import { latestMailLink } from './helpers/mailbox.js'
+import { rowAction } from './helpers/rowAction.js'
 
 // M8 flows (PHASE-2-SPEC §3): needs `npm run migrate:fresh -- --seed` (Santa Cruz Coffee Growers run by manager.santacruz).
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/axh0n0AAAAASUVORK5CYII=', 'base64')
@@ -55,7 +56,7 @@ test('farmer signs up → verifies → joins through the window → Group Manage
   const manager = await browser.newPage()
   await signIn(manager, 'manager.santacruz')
   await manager.goto('/dashboard/farmers?status=pending')
-  await manager.getByRole('button', { name: `Review Fe Farmer${id}` }).click()
+  await rowAction(manager, `Fe Farmer${id}`, 'Review')
   const review = manager.getByRole('dialog', { name: 'Review Fe’s request' })
   await expect(review.getByRole('img', { name: 'Valid ID preview' })).toBeVisible()
   await review.getByRole('button', { name: 'Approve farmer' }).click()
@@ -109,7 +110,7 @@ test('Group Manager adds a farmer with the default password; they verify first, 
 
   // Reset password on edit: confirm, then the farmer's session ends.
   await page.getByRole('searchbox').fill(`Farmer${id}`)
-  await page.getByRole('button', { name: `Edit Nilo Farmer${id}` }).click()
+  await rowAction(page, `Nilo Farmer${id}`, 'Edit')
   await page.getByRole('button', { name: 'Reset password' }).click()
   const modal = page.getByRole('dialog', { name: 'Reset Nilo’s password?' })
   await expect(modal).toContainText('They’re signed out on every device')
@@ -145,10 +146,11 @@ test('Kaluppa creates and archives a Group Manager', async ({ page }) => {
   await expect(page.getByText('Account created. We emailed them a link to verify their email.')).toBeVisible()
 
   await page.getByRole('searchbox').fill(`Manager${id}`)
-  await page.getByRole('button', { name: `Archive Gail Manager${id}` }).click()
+  await rowAction(page, `Gail Manager${id}`, 'Archive')
   await page.getByRole('button', { name: 'Archive account' }).click()
   await expect(page.getByText(`Gail Manager${id} was archived.`)).toBeVisible()
-  await expect(page.getByRole('button', { name: `Restore Gail Manager${id}` })).toBeVisible()
+  await page.getByRole('button', { name: `Actions for Gail Manager${id}` }).click()
+  await expect(page.getByRole('menuitem', { name: 'Restore' })).toBeVisible()
 })
 
 test('guard: a Group Manager can’t open Group Managers', async ({ page }) => {

@@ -287,7 +287,7 @@ seed values: ₱50 base for the first 3 km, ₱10 per km after, round up to ₱5
 ## 9. Validation rules (shared Zod)
 
 - Password: ≥8 characters with a letter, a digit and a symbol. Username: `^[a-z0-9._]{3,30}$`. Names: 1–50 characters.
-- Phone: `^09\d{9}$` (spaces removed first).
+- Phone: the form shows a fixed `+63` and takes the 10 digits after it (`^9\d{9}$`, digits only). Stored as `09XXXXXXXXX`; the API also accepts `09…` and `+639…` (spaces removed first).
 - **Address**:
   - `recipientName` 2–80, `phone` as above, `street` 5–200, `customLabel` ≤30;
   - `municipality` must be in the list, and `barangay` must belong to that municipality;

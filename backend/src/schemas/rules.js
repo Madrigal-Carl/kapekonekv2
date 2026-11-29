@@ -23,10 +23,13 @@ export const optionalNameRule = z
 
 export const emailRule = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address'));
 
+// Forms take the 10 digits after +63 (9XXXXXXXXX). Stored as 09XXXXXXXXX, so 09… and +639… still parse.
+export const PHONE_MESSAGE = 'Enter 10 digits starting with 9';
 export const phoneRule = z
   .string()
-  .transform((v) => v.replace(/\s+/g, ''))
-  .pipe(z.string().regex(/^09\d{9}$/, 'Use an 11-digit mobile number starting with 09'));
+  .transform((v) => v.replace(/[\s-]+/g, ''))
+  .pipe(z.string().regex(/^(?:\+63|0)?9\d{9}$/, PHONE_MESSAGE))
+  .transform((v) => `0${v.slice(-10)}`);
 
 export const ratingRule = z.coerce
   .number('Choose a rating from 1 to 5')

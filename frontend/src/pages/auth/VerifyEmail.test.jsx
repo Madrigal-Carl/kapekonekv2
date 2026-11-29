@@ -28,7 +28,7 @@ describe('VerifyEmail, created variant (Change 08)', () => {
     expect(screen.getByText('Liza Ramos created a farmer account for you in Santa Cruz Coffee Growers. Verify your email before you can use it.')).toBeTruthy()
     expect(document.body.textContent).toContain('Your dashboard stays locked until you open it.')
     expect(document.body.textContent).toContain('Wrong email? Ask your Group Manager to fix it.')
-    expect(screen.getByRole('link', { name: 'Contact Kaluppa →' }).getAttribute('href')).toBe('/contact')
+    expect(screen.getByRole('link', { name: 'Contact Kaluppa' }).getAttribute('href')).toBe('/contact')
   })
 
   it('a Group Manager made by Kaluppa asks Kaluppa', () => {

@@ -239,7 +239,7 @@
       "expand": "fill",
       "h": 1200,
       "is_interactive": true,
-      "title": "Farms — sorted by property number (tweak: role)",
+      "title": "Farms — latest property number first (tweak: role)",
       "w": 1440,
       "x": 6080,
       "y": 15660
@@ -310,7 +310,7 @@
       "expand": "fill",
       "h": 980,
       "is_interactive": true,
-      "title": "Inbox — desktop (tweak: conversation)",
+      "title": "Inbox — desktop (tweaks: conversation, group info)",
       "w": 1440,
       "x": 0,
       "y": 18950
@@ -804,6 +804,14 @@
       "h": 1000,
       "title": "TermsModal (component) — tweaks: mode read / accept, tab",
       "is_interactive": true
+    },
+    "InboxGroupInfoMobile.dc.html": {
+      "h": 844,
+      "is_interactive": false,
+      "title": "Inbox — group info (phone)",
+      "w": 390,
+      "x": 1520,
+      "y": 19914
     }
   },
   "createdOnFiles": {
@@ -1053,7 +1061,8 @@
     "RegisterTermsError.dc.html",
     "RegisterTermsMobile.dc.html",
     "TermsAccept.dc.html",
-    "TermsModal.dc.html"
+    "TermsModal.dc.html",
+    "InboxGroupInfoMobile.dc.html"
   ],
   "pages": [],
   "title": "KapeKonek — Phase 1 Pages"

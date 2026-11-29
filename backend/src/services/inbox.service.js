@@ -77,13 +77,15 @@ export async function peopleSubs(users) {
   ]);
   return new Map(
     users.map((u) => {
-      const role = ROLE_LABELS[u.roles.find((r) => INBOX_ROLES.includes(r))] ?? '';
+      const role = roleOf(u);
       const association = names.get(String(u._id));
       return [String(u._id), association ? `${role} · ${association}` : role];
     }),
   );
 }
 
+/** 'Farmer', 'Group Manager' or 'Kaluppa', shown under a name in the chat cards and Group info. */
+const roleOf = (u) => ROLE_LABELS[u.roles.find((r) => INBOX_ROLES.includes(r))] ?? '';
 const personOf = (u) => ({ id: String(u._id), name: fullName(u), initials: initialsOf(fullName(u)), avatarUrl: u.avatar?.url ?? null });
 // Staff sign as 'Ana · Kaluppa'; the shared team account is just 'Kaluppa'.
 const authorOf = (sender) => (isKaluppaTeam(sender) ? (sender.firstName === 'Kaluppa' ? 'Kaluppa' : `${sender.firstName} · Kaluppa`) : fullName(sender));
@@ -126,7 +128,7 @@ async function describe(user, memberships, conversations) {
     if (!conversation) continue;
     const others = rows.filter((r) => same(r.conversation, conversation._id) && !same(r._id, member._id));
     const current = others.filter((r) => !r.leftAt);
-    const memberView = (r) => ({ ...(r.team ? KALUPPA : personOf(r.user)), lastDeliveredAt: r.lastDeliveredAt, lastReadAt: r.lastReadAt });
+    const memberView = (r) => ({ ...(r.team ? KALUPPA : personOf(r.user)), role: r.team ? KALUPPA.name : roleOf(r.user), lastDeliveredAt: r.lastDeliveredAt, lastReadAt: r.lastReadAt });
     const other = others.find((r) => r.user) ?? others[0];
     let name;
     let sub;

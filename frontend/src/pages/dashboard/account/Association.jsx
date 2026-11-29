@@ -6,7 +6,7 @@ import { DocumentUpload } from '@/components/dashboard/DocumentUpload'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { IconAssociation, IconCheck, IconClock, IconMessage, IconMinus, IconRestore, IconTriangleAlert, IconX } from '@/components/ui/icons'
+import { IconAssociation, IconCheck, IconClock, IconInfo, IconMessage, IconMinus, IconRestore, IconTriangleAlert, IconX } from '@/components/ui/icons'
 import { Input, Label } from '@/components/ui/Input'
 import { SearchSelect } from '@/components/ui/SearchSelect'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -428,50 +428,75 @@ function Transfer({ profile: p }) {
   )
 }
 
-/** No association: the same join flow as the sign-in window, inline (association + both documents → request). */
+/** No association: the sign-in window's parts (AssociationModal) across the full width: picker and documents left, map right. */
 function JoinCard({ profile: p }) {
   const options = useAssociationOptions()
   const send = useRequestToJoin()
   const [associationId, setAssociationId] = useState('')
   const [docs, setDocs] = useState({ validId: null, landProof: null })
-  const ready = Boolean(associationId && docs.validId && docs.landProof)
+  const chosen = options.data?.find((o) => o.id === associationId)
+  const ready = Boolean(chosen && docs.validId && docs.landProof)
   const submit = () =>
     send.mutate(
       { associationId, validId: ref(docs.validId), landProof: ref(docs.landProof) },
       { onSuccess: () => toast.success('Request sent. You’ll get an email and a notification when your Group Manager decides.'), onError: (error) => toast.error(errorMessage(error)) },
     )
   return (
-    <section aria-labelledby="join-h" className={cn(CARD, 'flex flex-wrap gap-9 p-8 max-sm:p-5')}>
-      <div className="flex-[1_1_300px]">
-        <span aria-hidden="true" className="grid size-14 place-items-center rounded-[14px] bg-crema text-roast">
-          <IconAssociation className="size-6" strokeWidth={1.75} />
-        </span>
-        <h2 id="join-h" className="mt-4 text-[22px] font-semibold">You’re not in an association yet</h2>
-        <p className="mt-2 text-sm leading-[1.65] text-ink-2">
-          Join yours to sell any amount of beans to Kaluppa, chat with co-farmers and get help from your Group Manager. Until then you can sell up to {p.cap.capKg} kg.
-        </p>
-        <div className="mt-4 rounded-lg border border-notice-line bg-notice-bg px-4 py-3.5 text-[13px] text-notice-ink">
+    <section aria-labelledby="join-h" className={CARD}>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3.5 px-7 pt-7 max-sm:px-5 max-sm:pt-5">
+        <div className="max-w-[640px] flex-[1_1_360px]">
+          <span aria-hidden="true" className="grid size-[46px] place-items-center rounded-card bg-crema text-roast">
+            <IconAssociation className="size-6" strokeWidth={1.75} />
+          </span>
+          <h2 id="join-h" className="mt-3.5 text-[21px] font-semibold">You’re not in an association yet</h2>
+          <p className="mt-1.5 text-sm leading-[1.65] text-ink-2">
+            Your Group Manager checks your documents and approves you. Until then you can still record your farms and sell up to {p.cap.capKg} kg of beans to Kaluppa.
+          </p>
+        </div>
+        <div className="rounded-lg border border-notice-line bg-notice-bg px-3.5 py-3 text-[13px] text-notice-ink max-[720px]:w-full">
           <strong>Selling limit:</strong> {p.cap.usedKg} of {p.cap.capKg} kg used
         </div>
       </div>
-      <form noValidate onSubmit={(e) => e.preventDefault()} className="flex flex-[1_1_420px] flex-col gap-[18px]">
-        <SearchSelect
-          label="Association"
-          icon="tag"
-          placeholder={options.isPending ? 'Loading associations…' : 'Choose your association'}
-          searchPlaceholder="Search by name or town"
-          options={(options.data ?? []).map((o) => ({ value: o.id, label: `${o.name} · ${o.municipality}` }))}
-          value={associationId}
-          onChange={setAssociationId}
-          error={options.isError ? 'We couldn’t load the associations. Reload the page and try again.' : undefined}
-        />
-        {options.data?.length > 0 && <AssociationMap options={options.data} value={associationId} onChange={setAssociationId} />}
-        <div className="grid gap-4 min-[720px]:grid-cols-2">
-          <DocumentUpload label="Valid ID" short="valid ID" compact value={docs.validId} onChange={(doc) => setDocs((d) => ({ ...d, validId: doc }))} />
-          <DocumentUpload label="Proof of land ownership" short="proof of land ownership" compact value={docs.landProof} onChange={(doc) => setDocs((d) => ({ ...d, landProof: doc }))} />
+      {/* Phones and tablets read top to bottom (picker, map, documents); wide screens put the map in its own column. */}
+      <form noValidate onSubmit={(e) => e.preventDefault()} className="grid gap-x-8 gap-y-4 px-7 pb-1 pt-6 max-sm:px-5 min-[1100px]:grid-cols-2 min-[1100px]:grid-rows-[auto_1fr]">
+        <div className="flex min-w-0 flex-col gap-4 min-[1100px]:col-start-1 min-[1100px]:row-start-1">
+          <SearchSelect
+            label="Association"
+            icon="tag"
+            placeholder={options.isPending ? 'Loading associations…' : 'Choose your association'}
+            searchPlaceholder="Search by name or town"
+            options={(options.data ?? []).map((o) => ({ value: o.id, label: `${o.name} · ${o.municipality}` }))}
+            value={associationId}
+            onChange={setAssociationId}
+            error={options.isError ? 'We couldn’t load the associations. Reload the page and try again.' : undefined}
+          />
+          {chosen && (
+            <p className="-mt-1.5 flex items-center gap-2 text-[12.5px] text-ink-2">
+              <IconInfo aria-hidden="true" className="size-4 shrink-0 text-roast" strokeWidth={1.75} />
+              {chosen.groupManager ? `Group Manager: ${chosen.groupManager.name} · reviews within a few days` : 'No Group Manager yet — Kaluppa will review your request'}
+            </p>
+          )}
         </div>
-        <Button onClick={submit} disabled={!ready} loading={send.isPending} className="self-end px-[18px]">Send request</Button>
+        {options.data?.length > 0 && (
+          <div className="min-w-0 self-start min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
+            <AssociationMap options={options.data} value={associationId} onChange={setAssociationId} />
+          </div>
+        )}
+        <div className="flex min-w-0 flex-col gap-4 min-[1100px]:col-start-1 min-[1100px]:row-start-2">
+          {/* The upload boxes grow so this column ends level with the map. */}
+          <div className="grid flex-1 gap-5 min-[720px]:grid-cols-2">
+            <DocumentUpload label="Valid ID" short="valid ID" fill value={docs.validId} onChange={(doc) => setDocs((d) => ({ ...d, validId: doc }))} />
+            <DocumentUpload label="Proof of land ownership" short="proof of land ownership" fill value={docs.landProof} onChange={(doc) => setDocs((d) => ({ ...d, landProof: doc }))} />
+          </div>
+          <p className="text-xs text-ink-3">Valid ID: any government ID with your name and photo. Proof of land ownership: title, tax declaration or a signed letter from the barangay.</p>
+        </div>
       </form>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-b-card border-t border-sand-soft bg-cream px-7 py-4 max-sm:px-5">
+        <span className="text-xs text-ink-3">Choose an association and add both documents to send your request.</span>
+        <Button onClick={submit} disabled={!ready} loading={send.isPending} className="ml-auto px-[18px]">
+          Send request
+        </Button>
+      </div>
     </section>
   )
 }

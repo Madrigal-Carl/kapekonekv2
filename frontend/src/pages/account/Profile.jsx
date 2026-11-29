@@ -16,19 +16,20 @@ import { AccountHeading } from '@/layouts/AccountLayout'
 import { applyServerErrors, errorMessage } from '@/lib/applyServerErrors'
 import { cn } from '@/lib/cn'
 import { problemText } from '@/lib/fileCheck'
-import { formatPhone } from '@/lib/format'
+import { formatPhone, phoneDigits } from '@/lib/format'
 import { profileSchema } from '@/schemas/account.schema'
 import { imageUrl } from '@/lib/image'
+import { PhoneInput } from '@/components/ui/PhoneInput'
 
 const FIELDS = ['firstName', 'middleName', 'lastName', 'username', 'contactNumber']
-const LABELS = { firstName: 'First name', middleName: 'Middle name', lastName: 'Last name', username: { label: 'Username', format: (v) => `@${v}` }, contactNumber: 'Contact number' }
+const LABELS = { firstName: 'First name', middleName: 'Middle name', lastName: 'Last name', username: { label: 'Username', format: (v) => `@${v}` }, contactNumber: { label: 'Contact number', format: formatPhone } }
 
 const toForm = (user) => ({
   firstName: user.firstName,
   middleName: user.middleName ?? '',
   lastName: user.lastName,
   username: user.username,
-  contactNumber: formatPhone(user.contactNumber),
+  contactNumber: phoneDigits(user.contactNumber),
 })
 
 /** Avatar circle + Upload photo / Remove (Profile.dc.html top band). Saves straight away, apart from the form. */
@@ -179,17 +180,15 @@ export function Profile({ embedded = false }) {
               </div>
               <div>
                 <Label htmlFor="contactNumber">Contact number</Label>
-                <Input
+                <PhoneInput
                   id="contactNumber"
-                  inputMode="tel"
-                  autoComplete="tel-national"
                   className="mt-2"
                   invalid={Boolean(errors.contactNumber)}
                   aria-describedby="contactNumber-hint"
                   {...register('contactNumber')}
                 />
                 <p id="contactNumber-hint" className={cn('mt-1.5 text-xs', errors.contactNumber ? 'text-danger-ink' : 'text-ink-3')}>
-                  {errors.contactNumber?.message ?? 'Format 09XXXXXXXXX. Required before you place an order.'}
+                  {errors.contactNumber?.message ?? 'The 10 digits after +63. Required before you place an order.'}
                 </p>
               </div>
               <div>

@@ -10,9 +10,10 @@ const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,applicatio
 /**
  * A farmer document (valid ID or land proof): a dashed upload tile, then the file with Replace (AssociationModal.dc.html).
  * Uploads straight to Cloudinary; `onChange` gets `{ url, publicId, name, bytes, ext }`.
- * @param {{ label: string, short: string, value: object | null, onChange: (doc: object) => void, compact?: boolean, error?: string }} props
+ * `fill` stretches the tile to its container's height (the join card lines it up with the map).
+ * @param {{ label: string, short: string, value: object | null, onChange: (doc: object) => void, compact?: boolean, fill?: boolean, error?: string }} props
  */
-export function DocumentUpload({ label, short, value, onChange, compact = false, error }) {
+export function DocumentUpload({ label, short, value, onChange, compact = false, fill = false, error }) {
   const id = useId()
   const upload = useUploadImage('farmer_document')
   const [problem, setProblem] = useState(null)
@@ -34,10 +35,10 @@ export function DocumentUpload({ label, short, value, onChange, compact = false,
   const message = problem ?? error
 
   return (
-    <div>
+    <div className={cn(fill && 'flex h-full flex-col')}>
       {!compact && <span className="block text-[10.5px] font-medium uppercase tracking-[0.16em] text-ink-2">{label}</span>}
       {value ? (
-        <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-sand p-2.5">
+        <div className={cn('mt-2 flex items-center gap-2.5 rounded-lg border border-sand p-2.5', fill && 'flex-1')}>
           <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-md bg-photo text-[10px] font-bold text-caramel-ink">{value.ext}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[13px] font-semibold">{value.name}</span>
@@ -53,6 +54,7 @@ export function DocumentUpload({ label, short, value, onChange, compact = false,
           className={cn(
             'relative mt-2 flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-lg border-[1.5px] border-dashed bg-white text-center text-[12.5px] text-ink-3 hover:bg-cream focus-within:outline-2 focus-within:outline-roast',
             compact ? 'px-3 py-3.5' : 'px-3 py-[18px]',
+            fill && 'flex-1 justify-center',
             message ? 'border-danger-strong' : 'border-sand-strong',
             upload.isPending && 'pointer-events-none opacity-70',
           )}

@@ -84,11 +84,24 @@ describe('DataTable', () => {
     expect(within(cells[3]).getByText('TCT-2026-0014').className).toContain('font-mono')
   })
 
-  it('runs row actions with the row', () => {
+  it('keeps row actions behind one ⋯ menu and runs them with the row', () => {
     const onAction = vi.fn()
     renderAt('/farmers', { onAction })
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Rodel Mendoza' }))
+    const trigger = screen.getByRole('button', { name: 'Actions for Rodel Mendoza' })
+    expect(screen.queryByRole('menu')).toBeNull()
+    fireEvent.click(trigger)
+    const menu = screen.getByRole('menu', { name: 'Actions for Rodel Mendoza' })
+    expect(within(menu).getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['View', 'Edit'])
+    expect(document.activeElement.textContent).toBe('View')
+    fireEvent.keyDown(menu, { key: 'ArrowDown' })
+    expect(document.activeElement.textContent).toBe('Edit')
+    fireEvent.keyDown(menu, { key: 'Escape' })
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }))
     expect(onAction).toHaveBeenCalledWith('edit', rows[0])
+    expect(screen.queryByRole('menu')).toBeNull()
   })
 
   it('shows skeleton rows while loading, an error with retry, and two kinds of empty', () => {

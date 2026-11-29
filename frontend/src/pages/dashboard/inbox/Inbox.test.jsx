@@ -9,11 +9,11 @@ import { Inbox } from './Inbox'
 
 const NOW = new Date()
 const at = (minutesAgo) => new Date(NOW.getTime() - minutesAgo * 60_000).toISOString()
-const person = (id, name, initials) => ({ id, name, initials, lastDeliveredAt: at(0), lastReadAt: at(0) })
+const person = (id, name, initials, role = 'Farmer') => ({ id, name, initials, role, lastDeliveredAt: at(0), lastReadAt: at(0) })
 
 const CHATS = {
   kal: { id: 'kal', type: 'kaluppa', name: 'Kaluppa', initials: 'K', sub: 'Kaluppa team · replies within a day', canPost: true, leftAt: null, unread: 1, memberCount: 2, members: [person('kaluppa', 'Kaluppa', 'K')], lastMessage: { text: 'Your listing is approved.', at: at(30), mine: false, senderName: 'Ana' } },
-  grp: { id: 'grp', type: 'group', name: 'Santa Cruz Coffee Growers', initials: 'SC', sub: '4 members · Liza and 3 farmers', canPost: true, leftAt: null, unread: 2, memberCount: 4, members: [person('liza', 'Liza Ramos', 'LR'), person('nestor', 'Nestor Perez', 'NP'), person('lorna', 'Lorna Ilagan', 'LI')], lastMessage: { text: 'Meeting on Saturday.', at: at(10), mine: false, senderName: 'Liza' } },
+  grp: { id: 'grp', type: 'group', name: 'Santa Cruz Coffee Growers', initials: 'SC', sub: '4 members · Liza and 3 farmers', canPost: true, leftAt: null, unread: 2, memberCount: 4, members: [person('liza', 'Liza Ramos', 'LR', 'Group Manager'), person('nestor', 'Nestor Perez', 'NP'), person('lorna', 'Lorna Ilagan', 'LI')], lastMessage: { text: 'Meeting on Saturday.', at: at(10), mine: false, senderName: 'Liza' } },
   boac: { id: 'boac', type: 'group', name: 'Boac Highland Farmers', initials: 'BH', sub: 'Read-only · you left on Mar 2', canPost: false, leftAt: '2026-03-02T02:00:00Z', unread: 0, memberCount: 5, members: [], lastMessage: { text: 'Welcome!', at: '2026-03-02T01:00:00Z', mine: false, senderName: 'Mario' } },
 }
 const msg = (id, minutesAgo, fields) => ({ id, conversationId: 'grp', body: '', attachments: [], replyTo: null, sender: { id: 'liza', name: 'Liza Ramos', initials: 'LR', team: null }, author: 'Liza Ramos', mine: false, createdAt: at(minutesAgo), editedAt: null, deleted: false, ...fields })
@@ -58,7 +58,7 @@ afterEach(() => {
 })
 
 function renderInbox(url = '/dashboard/inbox/grp') {
-  useAuthStore.setState({ status: 'ready', session: { user: { id: 'me', firstName: 'Rodel', lastName: 'Mendoza', emailVerifiedAt: '2026-01-01' }, roles: ['farmer'], permissions: ['dashboard.view', 'inbox.use'] } })
+  useAuthStore.setState({ status: 'ready', session: { user: { id: 'me', firstName: 'Rodel', lastName: 'Mendoza', initials: 'RM', emailVerifiedAt: '2026-01-01' }, roles: ['farmer'], permissions: ['dashboard.view', 'inbox.use'] } })
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={[url]}>
@@ -171,5 +171,36 @@ describe('Inbox — thread', () => {
     await within(await screen.findByRole('log', { name: /Messages/ })).findByText('Welcome!')
     expect(screen.getByRole('note').textContent).toBe('You left Boac Highland Farmers on Mar 2. This chat is read-only; its history stays here.')
     expect(screen.queryByLabelText('Message')).toBeNull()
+  })
+})
+
+describe('Inbox — group info', () => {
+  it('the info button opens the members with their roles; Esc closes it and focus returns', async () => {
+    renderInbox()
+    const info = await screen.findByRole('button', { name: 'Group info' })
+    expect(info.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(info)
+    const panel = screen.getByRole('complementary', { name: 'Group info' })
+    expect(within(panel).getByText('4 members')).toBeTruthy()
+    const rows = within(within(panel).getByRole('list', { name: 'Members' })).getAllByRole('listitem')
+    // Group Manager first, then you, then by name; each role sits under the name.
+    expect(rows.map((r) => r.textContent)).toEqual(['LRLiza RamosGroup Manager', 'RMRodel MendozaYouFarmer', 'LILorna IlaganFarmer', 'NPNestor PerezFarmer'])
+    expect(document.activeElement).toBe(within(panel).getByRole('button', { name: 'Close group info' }))
+    fireEvent.keyDown(panel, { key: 'Escape' })
+    expect(screen.queryByRole('complementary', { name: 'Group info' })).toBeNull()
+    expect(document.activeElement).toBe(info)
+  })
+
+  it('shows no info button outside group chats, and leaves you out of a group you left', async () => {
+    renderInbox('/dashboard/inbox/kal')
+    await screen.findByRole('log', { name: /Messages/ })
+    expect(screen.queryByRole('button', { name: 'Group info' })).toBeNull()
+    cleanup()
+    renderInbox('/dashboard/inbox/boac')
+    fireEvent.click(await screen.findByRole('button', { name: 'Group info' }))
+    const panel = screen.getByRole('complementary', { name: 'Group info' })
+    expect(within(panel).getByText('5 members · you left')).toBeTruthy()
+    expect(within(panel).getByRole('note').textContent).toMatch(/You left Boac Highland Farmers/)
+    expect(within(panel).queryByText('You')).toBeNull()
   })
 })
