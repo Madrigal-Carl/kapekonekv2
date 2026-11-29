@@ -35,7 +35,7 @@
       <thead>
         <tr style="background: #FBF8F4">
           <sc-for list="{{ cols }}" as="c" hint-placeholder-count="5">
-            <th scope="col" aria-sort="{{ c.sortLabel }}" style="text-align: {{ c.align }}; padding: 11px 14px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B5A4E; font-weight: 600; white-space: nowrap; border-bottom: 1px solid #EFE6DA">{{ c.label }}<sc-if value="{{ c.sorted }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#7B4A2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 4px; vertical-align: -1px"><path d="m18 15-6-6-6 6"></path></svg></sc-if></th>
+            <th scope="col" aria-sort="{{ c.sortLabel }}" style="text-align: {{ c.align }}; padding: 11px 14px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B5A4E; font-weight: 600; white-space: nowrap; border-bottom: 1px solid #EFE6DA">{{ c.label }}<sc-if value="{{ c.sorted }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#7B4A2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 4px; vertical-align: -1px"><path d="{{ c.sortPath }}"></path></svg></sc-if></th>
           </sc-for>
           <th scope="col" style="text-align: right; padding: 11px 14px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B5A4E; font-weight: 600; border-bottom: 1px solid #EFE6DA">Actions</th>
         </tr>
@@ -60,11 +60,18 @@
               </td>
             </sc-for>
             <td style="padding: 8px 10px; text-align: right; white-space: nowrap">
-              <sc-for list="{{ r.actions }}" as="a" hint-placeholder-count="3">
-                <button type="button" aria-label="{{ a.aria }}" title="{{ a.label }}" onClick="{{ a.run }}" style="width: 36px; height: 36px; display: inline-grid; place-items: center; border: 0; background: transparent; color: {{ a.fg }}; border-radius: 5px; cursor: pointer">
-                  <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.icon }}"></path></svg>
-                </button>
-              </sc-for>
+              <div style="position: relative; display: inline-block">
+              <button type="button" aria-label="{{ r.menuLabel }}" title="Actions" aria-haspopup="menu" aria-expanded="{{ r.menuOpen }}" onClick="{{ r.toggle }}" style="width: 36px; height: 36px; display: inline-grid; place-items: center; border: 0; background: {{ r.triggerBg }}; color: #4A3A30; border-radius: 5px; cursor: pointer">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg>
+              </button>
+              <sc-if value="{{ r.menuOpen }}" hint-placeholder-val="{{ false }}">
+                <div role="menu" aria-label="{{ r.menuLabel }}" style="position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; min-width: 180px; padding: 4px; border: 1px solid #E7DCCD; border-radius: 8px; background: #FFFFFF; box-shadow: 0 14px 30px -14px rgba(43,26,18,0.45); text-align: left">
+                  <sc-for list="{{ r.actions }}" as="a" hint-placeholder-count="3">
+                    <button type="button" role="menuitem" onClick="{{ a.run }}" style="width: 100%; min-height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 0; border-radius: 5px; background: transparent; color: {{ a.fg }}; font: inherit; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.icon }}"></path></svg>{{ a.label }}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+              </div>
             </td>
           </tr>
         </sc-for>
@@ -85,6 +92,18 @@
         <div style="display: flex; align-items: center; gap: 10px">
           <sc-if value="{{ r.head.isPerson }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border-radius: 999px; background: {{ r.head.avatarBg }}; color: #FFFFFF; font-size: 11.5px; font-weight: 600">{{ r.head.initials }}</span></sc-if>
           <sc-if value="{{ r.head.isProduct }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ r.head.hasPhoto }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 6px; background: linear-gradient(160deg, #EADCCB 0%, #CDAF8E 100%)"></span></sc-if><sc-if value="{{ r.head.noPhoto }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Default product image" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 6px; background: radial-gradient(circle at 30% 25%, #4A2E1F 0%, #2B1A12 70%); color: #EBC98F; display: grid; place-items: center"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="6.5" ry="9" transform="rotate(35 12 12)"></ellipse><path d="M8.8 5.6c3 3 .4 6.4 3.4 8.9s2.1 3.4 3.4 3.9"></path></svg></span></sc-if></sc-if><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14.5px; font-weight: 600">{{ r.head.main }}</span><span style="font-size: 12px; color: #6B5A4E">{{ r.head.sub }}</span></span>
+          <div style="position: relative; flex-shrink: 0">
+              <button type="button" aria-label="{{ r.menuLabel }}" title="Actions" aria-haspopup="menu" aria-expanded="{{ r.menuOpen }}" onClick="{{ r.toggle }}" style="width: 36px; height: 36px; display: inline-grid; place-items: center; border: 0; background: {{ r.triggerBg }}; color: #4A3A30; border-radius: 5px; cursor: pointer">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg>
+              </button>
+              <sc-if value="{{ r.menuOpen }}" hint-placeholder-val="{{ false }}">
+                <div role="menu" aria-label="{{ r.menuLabel }}" style="position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; min-width: 180px; padding: 4px; border: 1px solid #E7DCCD; border-radius: 8px; background: #FFFFFF; box-shadow: 0 14px 30px -14px rgba(43,26,18,0.45); text-align: left">
+                  <sc-for list="{{ r.actions }}" as="a" hint-placeholder-count="3">
+                    <button type="button" role="menuitem" onClick="{{ a.run }}" style="width: 100%; min-height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 0; border-radius: 5px; background: transparent; color: {{ a.fg }}; font: inherit; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.icon }}"></path></svg>{{ a.label }}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+          </div>
         </div>
         <dl style="margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 13px">
           <sc-for list="{{ r.rest }}" as="c" hint-placeholder-count="4">
@@ -95,11 +114,6 @@
             </dd>
           </sc-for>
         </dl>
-        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #F1E9DE; display: flex; flex-wrap: wrap; gap: 6px">
-          <sc-for list="{{ r.actions }}" as="a" hint-placeholder-count="2">
-            <button type="button" onClick="{{ a.run }}" style="flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 10px; border: 1px solid #E7DCCD; background: #FFFFFF; color: {{ a.fg }}; border-radius: 5px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.icon }}"></path></svg>{{ a.label }}</button>
-          </sc-for>
-        </div>
       </li>
     </sc-for>
   </ul>
@@ -116,9 +130,9 @@
   </div>
 </section>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"columns":{"editor":null},"rows":{"editor":null},"tabs":{"editor":null},"tabLabel":{"editor":null},"filters":{"editor":null},"actions":{"editor":null},"onAction":{"editor":null},"selectedId":{"editor":null},"searchPlaceholder":{"editor":"text","default":"Search"},"pageSize":{"editor":"int","default":6},"minWidth":{"editor":"text","default":"760px"},"$preview":{"width":1100,"height":560}}'>
+<script type="text/x-dc" data-dc-script data-props='{"columns":{"editor":null},"rows":{"editor":null},"tabs":{"editor":null},"tabLabel":{"editor":null},"filters":{"editor":null},"actions":{"editor":null},"onAction":{"editor":null},"selectedId":{"editor":null},"openId":{"editor":null},"sortDir":{"editor":null},"searchPlaceholder":{"editor":"text","default":"Search"},"pageSize":{"editor":"int","default":6},"minWidth":{"editor":"text","default":"760px"},"$preview":{"width":1100,"height":560}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { q: '', tab: props.tabs && props.tabs.length ? props.tabs[0].key : null, f: {}, page: 1 }; }
+  constructor(props) { super(props); this.state = { q: '', tab: props.tabs && props.tabs.length ? props.tabs[0].key : null, f: {}, page: 1, openId: props.openId !== undefined ? props.openId : (props.rows ? null : 'd1') }; }
   renderVals() {
     const ICON = {
       view: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
@@ -145,10 +159,11 @@ class Component extends DCLogic {
     const DEMO = [
       { id: 'd1', label: 'Rodel Mendoza', name: { name: 'Rodel Mendoza', sub: '@rodel.mendoza', initials: 'RM', bg: '#3F6B4E' }, status: { label: 'Approved', tone: 'green' }, tab: 'approved' },
       { id: 'd2', label: 'Joy Lacsamana', name: { name: 'Joy Lacsamana', sub: '@joy.l', initials: 'JL', bg: '#8A5A12' }, status: { label: 'Waiting', tone: 'amber' }, tab: 'pending' },
-      { id: 'd3', label: 'Ben Ilagan', name: { name: 'Ben Ilagan', sub: '@ben.ilagan', initials: 'BI', bg: '#7B4A2A' }, status: { label: 'Rejected', tone: 'red' }, tab: 'rejected' }
+      { id: 'd3', label: 'Ben Ilagan', name: { name: 'Ben Ilagan', sub: '@ben.ilagan', initials: 'BI', bg: '#7B4A2A' }, status: { label: 'Rejected', tone: 'red' }, tab: 'rejected' },
+      { id: 'd4', label: 'Lito Manalo', name: { name: 'Lito Manalo', sub: '@lito.manalo', initials: 'LM', bg: '#2F6690' }, status: { label: 'Approved', tone: 'green' }, tab: 'approved' }
     ];
     const rowsAll = p.rows || (p.columns ? [] : DEMO);
-    const { q, tab, f, page } = this.state;
+    const { q, tab, f, page, openId } = this.state;
     const size = p.pageSize || 6;
     const ql = q.trim().toLowerCase();
     const filters = p.filters || [];
@@ -176,14 +191,18 @@ class Component extends DCLogic {
       hasActive: !!ql || filters.some((fl) => f[fl.key] && f[fl.key] !== fl.options[0]) || (tabs.length > 0 && tab !== tabs[0].key),
       clearAll: () => this.setState({ q: '', f: {}, page: 1, tab: tabs.length ? tabs[0].key : null }),
       minW: p.minWidth || '760px',
-      cols: cols.map((c, i) => ({ label: c.label, align: c.align || 'left', sorted: i === (p.sortIndex ?? -1), sortLabel: i === (p.sortIndex ?? -1) ? 'ascending' : 'none' })),
+      cols: cols.map((c, i) => ({ label: c.label, align: c.align || 'left', sorted: i === (p.sortIndex ?? -1), sortLabel: i === (p.sortIndex ?? -1) ? (p.sortDir || 'ascending') : 'none', sortPath: p.sortDir === 'descending' ? 'm6 9 6 6 6-6' : 'm18 15-6-6-6 6' })),
       pageRows: slice.map((r) => ({
         bg: r.id && r.id === p.selectedId ? '#FBF6F0' : '#FFFFFF',
         cells: cols.map((c) => fmt(c, r)),
         head: (() => { const c = fmt(cols[0], r); return { ...c, sub: c.sub || '' }; })(),
         rest: cols.slice(1).map((c) => { const x = fmt(c, r); return { ...x, label: c.label, notPill: !x.isPill, main: x.isPerson ? x.main : x.main, sub: x.sub || '', hasSub: !!x.sub && !x.isPill }; }),
         cardBorder: r.id && r.id === p.selectedId ? '#7B4A2A' : '#E7DCCD',
-        actions: (r.actions || p.actions || ['view', 'edit', 'archive']).map((k) => ({ label: LABEL[k], aria: LABEL[k] + ' ' + (r.label || ''), icon: ICON[k], fg: k === 'archive' || k === 'reject' || k === 'cancel' || k === 'hide' ? '#A1362B' : (k === 'approve' ? '#22633A' : '#4A3A30'), run: () => p.onAction && p.onAction(k, r) }))
+        menuOpen: openId === r.id,
+        menuLabel: r.label ? 'Actions for ' + r.label : 'Actions',
+        triggerBg: openId === r.id ? '#F7EFE4' : 'transparent',
+        toggle: () => this.setState({ openId: openId === r.id ? null : r.id }),
+        actions: (r.actions || p.actions || ['view', 'edit', 'archive']).map((k) => ({ label: LABEL[k], icon: ICON[k], fg: k === 'archive' || k === 'reject' || k === 'cancel' || k === 'hide' ? '#A1362B' : (k === 'approve' ? '#22633A' : '#4A3A30'), run: () => { this.setState({ openId: null }); p.onAction && p.onAction(k, r); } }))
       })),
       empty: rows.length === 0,
       emptyTitle: 'Nothing matches “' + (q || 'these filters') + '”',

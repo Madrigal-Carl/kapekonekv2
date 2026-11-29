@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { rowAction } from './helpers/rowAction.js'
 
 // M9 flows (PHASE-2-SPEC §3.6): needs `npm run migrate:fresh -- --seed` (records seeder: the Pantayin Kaluppa farm managed by
 // manager.santacruz, a Lipa farm owned by nestor.perez).
@@ -41,7 +42,7 @@ test('farmer adds a farm, adds trees on it, then records a harvest of that varie
   await expect(page.getByRole('columnheader', { name: 'Farm' })).toHaveAttribute('aria-sort', 'ascending')
   await page.getByPlaceholder('Search property no. or barangay').fill(code)
   await expect(page.getByRole('row', { name: new RegExp(code) })).toContainText('1.25 ha')
-  await page.getByRole('button', { name: `View ${code}` }).click()
+  await rowAction(page, code, 'View')
   const view = page.getByRole('dialog', { name: `${code} · Bocboc, Mogpog` })
   await view.getByRole('tab', { name: 'Trees (0)' }).click()
   await view.getByRole('button', { name: 'Add tree group' }).click()
@@ -70,7 +71,7 @@ test('farmer adds a farm, adds trees on it, then records a harvest of that varie
 
   // Clean up: archive the farm (its tree group goes with it).
   await page.goto(`/dashboard/farms?q=${code}`)
-  await page.getByRole('button', { name: `Archive ${code}` }).click()
+  await rowAction(page, code, 'Archive')
   await page.getByRole('dialog', { name: 'Archive this farm?' }).getByRole('button', { name: 'Archive farm' }).click()
   await expect(page.getByText(`${code} was archived.`)).toBeVisible()
 })

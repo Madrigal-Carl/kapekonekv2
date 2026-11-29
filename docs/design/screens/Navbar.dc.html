@@ -16,11 +16,12 @@ body{margin:0}
 .kk-iconbtn:hover{background:#F7EFE4 !important}
 .kk-menuitem:hover{background:#F7EFE4 !important}
 @media (max-width:720px){.kk-nav-hide-sm{display:none !important}}
+@media (max-width:960px){.kk-nav-wide{padding:0 16px !important}}
 @media (min-width:721px){.kk-nav-show-sm{display:none !important}}
 </style>
 </helmet>
 <header class="kk-nav" style="width: 100%; height: 64px; background: rgba(255,255,255,0.94); border-bottom: 1px solid #E7DCCD; font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif; color: #2B1A12; box-sizing: border-box">
-  <div style="max-width: 1280px; height: 64px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+  <div class="{{ wideCls }}" style="max-width: {{ maxW }}; height: 64px; margin: 0 auto; padding: 0 {{ padX }}; display: flex; align-items: center; justify-content: space-between; gap: 16px">
     <div style="display: flex; align-items: center; gap: 40px">
       <a href="Main.dc.html" aria-label="KapeKonek home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #2B1A12">
         <span style="width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; background: #2B1A12; color: #EBC98F">
@@ -88,17 +89,19 @@ body{margin:0}
   </div>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["guest","buyer"],"default":"guest"},"active":{"editor":"enum","options":["home","products","contact","none"],"default":"home"},"cartCount":{"editor":"int","default":0,"min":0,"max":99},"$preview":{"width":1440,"height":64}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["guest","buyer"],"default":"guest"},"active":{"editor":"enum","options":["home","products","contact","none"],"default":"home"},"cartCount":{"editor":"int","default":0,"min":0,"max":99},"wide":{"editor":"bool","default":false},"$preview":{"width":1440,"height":64}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { menuOpen: false }; }
   renderVals() {
     const variant = this.props.variant ?? 'guest';
     const active = this.props.active ?? 'home';
     const isGuest = variant === 'guest';
+    // Landing page only: full width with the dashboard top bar's 24px side padding (16px at 960px and below).
+    const wide = !!this.props.wide;
     const cartCount = isGuest ? 0 : (this.props.cartCount ?? 2);
     const isProducts = active === 'products';
     const menuOpen = this.state.menuOpen;
-    return {
+    return { wideCls: wide ? 'kk-nav-wide' : '', maxW: wide ? 'none' : '1280px', padX: wide ? '24px' : '32px', 
       menuOpen,
       chevron: menuOpen ? 'rotate(180deg)' : 'none',
       toggleMenu: () => this.setState({ menuOpen: !menuOpen }),

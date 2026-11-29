@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KapeKonek — Group info (phone)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',ui-sans-serif,system-ui,sans-serif;color:#2B1A12;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#7B4A2A}a:hover{color:#653B20}
+button:focus-visible{outline:2px solid #7B4A2A;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #FFFFFF; font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif; color: #2B1A12">
+  <header style="height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 18px; border-bottom: 1px solid #EFE6DA">
+    <h1 style="flex: 1; margin: 0; font-size: 15px; font-weight: 600">Group info</h1>
+    <button type="button" aria-label="Close group info" style="width: 40px; height: 40px; border: 0; background: transparent; color: #4A3A30; border-radius: 999px; cursor: pointer; display: grid; place-items: center"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+  </header>
+  <div style="flex: 1; min-height: 0; overflow-y: auto">
+    <div style="padding: 24px 18px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; border-bottom: 1px solid #EFE6DA">
+      <span aria-hidden="true" style="width: 72px; height: 72px; display: grid; place-items: center; border-radius: 18px; background: #8A5A12; color: #FFFFFF; font-size: 22px; font-weight: 600">SC</span>
+      <span style="margin-top: 12px; font-size: 17px; font-weight: 600">Santa Cruz Coffee Growers</span>
+      <span style="margin-top: 2px; font-size: 13px; color: #6B5A4E">19 members</span>
+    </div>
+    <h2 style="margin: 0; padding: 16px 18px 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B5A4E; font-weight: 600">Members</h2>
+    <ul aria-label="Members" style="list-style: none; margin: 0; padding: 0 8px 20px">
+      <sc-for list="{{ members }}" as="mb" hint-placeholder-count="8">
+        <li style="display: flex; align-items: center; gap: 12px; padding: 9px 10px">
+          <span aria-hidden="true" style="width: 42px; height: 42px; flex-shrink: 0; display: grid; place-items: center; border-radius: 999px; background: {{ mb.avBg }}; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ mb.initials }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+            <span style="display: flex; align-items: center; gap: 6px; min-width: 0"><span style="font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ mb.name }}</span><sc-if value="{{ mb.you }}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; padding: 1px 7px; border-radius: 999px; background: #F1ECE6; color: #4A3A30; font-size: 11px; font-weight: 600">You</span></sc-if></span>
+            <span style="font-size: 12.5px; color: {{ mb.roleFg }}">{{ mb.role }}</span>
+          </span>
+        </li>
+      </sc-for>
+    </ul>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const GM = { role: 'Group Manager', roleFg: '#1F4E79' };
+    const FARMER = { role: 'Farmer', roleFg: '#6B5A4E' };
+    const list = [['Liza Ramos', 'LR', '#8A5A12', GM], ['Rodel Mendoza', 'RM', '#3F6B4E', FARMER, true], ['Nestor Perez', 'NP', '#4A3A30'], ['Lorna Ilagan', 'LI', '#8A5A12'], ['Ana Dela Cruz', 'AD', '#2F6690'], ['Ben Ilagan', 'BI', '#7B4A2A'], ['Carlo Manalo', 'CM', '#3F6B4E'], ['Dina Reyes', 'DR', '#8A5A12'], ['Eric Lopez', 'EL', '#4A3A30'], ['Fe Santos', 'FS', '#2F6690'], ['Gina Morales', 'GM', '#7B4A2A'], ['Hector Ramos', 'HR', '#3F6B4E']];
+    return { members: list.map(([name, initials, avBg, role, you]) => ({ name, initials, avBg, you: !!you, ...(role || FARMER) })) };
+  }
+}
+</script>
+</body>
+</html>

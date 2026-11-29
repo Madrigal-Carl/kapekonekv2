@@ -45,6 +45,8 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid #7B4A2
 .kk-pv-thumb{width:44px !important;height:44px !important}
 .kk-pv-text{top:0 !important;left:0 !important;transform:none !important;width:100% !important;max-width:none !important;height:100vh;max-height:none !important;border-radius:0 !important}
 }
+@media (max-width: 1180px){.kk-ginfo{position:absolute !important;right:0;top:0;bottom:0;z-index:30;box-shadow:-14px 0 30px -18px rgba(43,26,18,0.45)}}
+@media (max-width: 960px){.kk-ginfo{width:100% !important;border-left:0 !important}}
 .kk-msg .kk-act{opacity:0;transition:opacity .12s}.kk-msg:hover .kk-act,.kk-msg:focus-within .kk-act{opacity:1}
 </style>
 </helmet>
@@ -56,7 +58,7 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid #7B4A2
     <div style="position: sticky; top: 0; z-index: 40"><dc-import name="DashTopbar" role="{{ role }}" active="Inbox" crumb-a="Community" crumb-b="Inbox" hint-size="100%,64px"></dc-import></div>
     <main class="kk-main" style="width: 100%; max-width: none; padding: 28px 32px 56px; display: flex; flex-direction: column; gap: 20px">
       <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px"><div><span style="display: block; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #6B5A4E; font-weight: 500">Community</span><h1 style="margin: 6px 0 0; font-weight: 500; font-size: 28px; letter-spacing: -0.02em">Inbox</h1></div></div>
-      <section aria-label="Inbox" style="display: flex; height: 760px; background: #FFFFFF; border: 1px solid #E7DCCD; border-radius: 10px; overflow: hidden">
+      <section aria-label="Inbox" style="position: relative; display: flex; height: 760px; background: #FFFFFF; border: 1px solid #E7DCCD; border-radius: 10px; overflow: hidden">
         <div style="width: 340px; flex-shrink: 0; border-right: 1px solid #EFE6DA; display: flex; flex-direction: column">
           <div style="padding: 14px 14px 10px; border-bottom: 1px solid #EFE6DA; display: flex; flex-direction: column; gap: 10px">
               <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 18px; font-weight: 600">Chats</h2><button type="button" aria-label="New message" style="width: 38px; height: 38px; border: 1px solid #DCCBB5; background: #FFFFFF; border-radius: 999px; color: #7B4A2A; cursor: pointer; display: grid; place-items: center"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button></div>
@@ -76,7 +78,7 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid #7B4A2
           <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #FFFFFF; border-bottom: 1px solid #EFE6DA">
             <span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: {{ curShape }}; background: {{ curAvBg }}; color: #FFFFFF; font-size: 13px; font-weight: 600; overflow: hidden"><sc-if value="{{ curPhoto }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="62%" height="62%" fill="rgba(255,255,255,0.78)"><circle cx="12" cy="9" r="4.2"></circle><path d="M4 21c.8-4 4-6.2 8-6.2s7.2 2.2 8 6.2z"></path></svg></sc-if><sc-if value="{{ curNoPhoto }}" hint-placeholder-val="{{ true }}">{{ cur.initials }}</sc-if></span>
               <div style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ cur.name }}</span><span style="display: block; font-size: 12px; color: #6B5A4E">{{ cur.sub }}</span></div>
-            <button type="button" aria-label="Chat details" style="width: 40px; height: 40px; border: 0; background: transparent; color: #4A3A30; border-radius: 999px; cursor: pointer; display: grid; place-items: center"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg></button>
+            <sc-if value="{{ isGroup }}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="Group info" aria-expanded="{{ infoOpen }}" aria-controls="group-info" onClick="{{ toggleInfo }}" style="width: 40px; height: 40px; border: 0; background: {{ infoBtnBg }}; color: {{ infoBtnFg }}; border-radius: 999px; cursor: pointer; display: grid; place-items: center"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg></button></sc-if>
           </div>
           <div aria-live="polite" style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
             <div style="display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 12px; color: #6B5A4E"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 999px; border: 2px solid #DCCBB5; border-top-color: #7B4A2A"></span>Loading earlier messages</div>
@@ -128,6 +130,34 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid #7B4A2
             <div role="note" style="border-top: 1px solid #EFE6DA; background: #FBF8F4; padding: 16px; text-align: center; font-size: 13px; color: #4A3A30">You left Boac Highland Farmers on Mar 2. This chat is read-only; its history stays here.</div>
           </sc-if>
         </div>
+        <sc-if value="{{ showInfo }}" hint-placeholder-val="{{ true }}">
+          <aside id="group-info" aria-label="Group info" class="kk-ginfo" style="width: 320px; flex-shrink: 0; border-left: 1px solid #EFE6DA; background: #FFFFFF; display: flex; flex-direction: column; min-height: 0">
+            <div style="display: flex; align-items: center; gap: 8px; height: 65px; padding: 0 10px 0 18px; border-bottom: 1px solid #EFE6DA">
+              <h2 style="flex: 1; margin: 0; font-size: 15px; font-weight: 600">Group info</h2>
+              <button type="button" aria-label="Close group info" onClick="{{ toggleInfo }}" style="width: 40px; height: 40px; border: 0; background: transparent; color: #4A3A30; border-radius: 999px; cursor: pointer; display: grid; place-items: center"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow-y: auto">
+              <div style="padding: 22px 18px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; border-bottom: 1px solid #EFE6DA">
+                <span aria-hidden="true" style="width: 64px; height: 64px; display: grid; place-items: center; border-radius: 16px; background: {{ cur.bg }}; color: #FFFFFF; font-size: 20px; font-weight: 600">{{ cur.initials }}</span>
+                <span style="margin-top: 12px; font-size: 16px; font-weight: 600; line-height: 1.3">{{ cur.name }}</span>
+                <span style="margin-top: 2px; font-size: 12.5px; color: #6B5A4E">{{ memberCountLabel }}</span>
+              </div>
+              <sc-if value="{{ cur.readonly }}" hint-placeholder-val="{{ false }}"><p role="note" style="margin: 14px 18px 0; padding: 10px 12px; border-radius: 6px; background: #FBF8F4; font-size: 12.5px; line-height: 1.5; color: #4A3A30">You left this group on Mar 2. You can still read its history.</p></sc-if>
+              <h3 style="margin: 0; padding: 16px 18px 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B5A4E; font-weight: 600">Members</h3>
+              <ul aria-label="Members" style="list-style: none; margin: 0; padding: 0 8px 16px">
+                <sc-for list="{{ members }}" as="mb" hint-placeholder-count="6">
+                  <li style="display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px">
+                    <span aria-hidden="true" style="width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; border-radius: 999px; background: {{ mb.avBg }}; color: #FFFFFF; font-size: 12px; font-weight: 600">{{ mb.initials }}</span>
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                      <span style="display: flex; align-items: center; gap: 6px; min-width: 0"><span style="font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ mb.name }}</span><sc-if value="{{ mb.you }}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; padding: 1px 7px; border-radius: 999px; background: #F1ECE6; color: #4A3A30; font-size: 11px; font-weight: 600">You</span></sc-if></span>
+                      <span style="font-size: 12.5px; color: {{ mb.roleFg }}">{{ mb.role }}</span>
+                    </span>
+                  </li>
+                </sc-for>
+              </ul>
+            </div>
+          </aside>
+        </sc-if>
       </section>
     </main>
   </div>
@@ -144,9 +174,9 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid #7B4A2
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"conv": {"editor": "enum", "options": ["grp", "kal", "liza", "nestor", "boac"], "default": "grp"}, "confirmDelete": {"editor": "enum", "options": ["", "everyone", "me"], "default": ""}, "$preview": {"width": 1440, "height": 980}}'>
+<script type="text/x-dc" data-dc-script data-props='{"conv": {"editor": "enum", "options": ["grp", "kal", "liza", "nestor", "boac"], "default": "grp"}, "confirmDelete": {"editor": "enum", "options": ["", "everyone", "me"], "default": ""}, "groupInfo": {"editor": "boolean", "default": true}, "$preview": {"width": 1440, "height": 980}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { conv: props.conv || 'grp', filter: 'all', q: '', draft: '', sent: {}, menu: null, replyTo: null, editing: null, editedText: {}, editedIds: [], deletedEveryone: [], hiddenIds: [], screen: props.screen || 'list', askDel: props.confirmDelete ? { id: 'g1', mode: props.confirmDelete } : null }; }
+  constructor(props) { super(props); this.state = { conv: props.conv || 'grp', filter: 'all', q: '', draft: '', sent: {}, menu: null, replyTo: null, editing: null, editedText: {}, editedIds: [], deletedEveryone: [], hiddenIds: [], screen: props.screen || 'list', info: props.groupInfo ?? true, askDel: props.confirmDelete ? { id: 'g1', mode: props.confirmDelete } : null }; }
   renderVals() {
     const s = this.state;
     const CONVS = [
@@ -218,12 +248,25 @@ class Component extends DCLogic {
       const m = { id: 'n' + Date.now(), mine: true, text: t, time: 'Now', status: 'sent', reply: s.replyTo || undefined };
       this.setState({ sent: { ...s.sent, [c.id]: (s.sent[c.id] || []).concat([m]) }, draft: '', replyTo: null });
     };
+    const GM = { role: 'Group Manager', roleFg: '#1F4E79' };
+    const FARMER = { role: 'Farmer', roleFg: '#6B5A4E' };
+    const MEMBERS = {
+      grp: [['Liza Ramos', 'LR', '#8A5A12', GM], ['Rodel Mendoza', 'RM', '#3F6B4E', FARMER, true], ['Nestor Perez', 'NP', '#4A3A30'], ['Lorna Ilagan', 'LI', '#8A5A12'], ['Ana Dela Cruz', 'AD', '#2F6690'], ['Ben Ilagan', 'BI', '#7B4A2A'], ['Carlo Manalo', 'CM', '#3F6B4E'], ['Dina Reyes', 'DR', '#8A5A12'], ['Eric Lopez', 'EL', '#4A3A30'], ['Fe Santos', 'FS', '#2F6690'], ['Gina Morales', 'GM', '#7B4A2A'], ['Hector Ramos', 'HR', '#3F6B4E'], ['Ivy Castro', 'IC', '#8A5A12'], ['Jun Villanueva', 'JV', '#4A3A30'], ['Karen Bautista', 'KB', '#2F6690'], ['Leo Navarro', 'LN', '#7B4A2A'], ['Mila Garcia', 'MG', '#3F6B4E'], ['Noel Aquino', 'NA', '#8A5A12'], ['Olive Torres', 'OT', '#4A3A30']],
+      boac: [['Mario Lim', 'ML', '#3F6B4E', GM], ['Pia Soriano', 'PS', '#8A5A12'], ['Ramon Cruz', 'RC', '#4A3A30'], ['Tess Ortiz', 'TO', '#2F6690']]
+    };
+    const members = (MEMBERS[c.id] || []).map(([name, initials, avBg, role, you]) => ({ name, initials, avBg, you: !!you, ...(role || FARMER) }));
+    const isGroup = c.kind === 'group';
+    const infoOpen = isGroup && !!s.info;
     const ctx = s.editing ? { title: 'Editing message', text: 'Edits are allowed for 15 minutes after sending.' } : (s.replyTo ? { title: 'Replying to ' + s.replyTo.author, text: s.replyTo.text } : null);
     return {
       role: this.props.role || 'farmer',
       convs, chips, q: s.q, onQ: (e) => this.setState({ q: e.target.value }),
       curShape: c.kind === 'group' || c.kind === 'kaluppa' ? '12px' : '999px', curPhoto: !!c.photo, curNoPhoto: !c.photo, curAvBg: c.photo ? 'linear-gradient(160deg, #D9B48F 0%, #A9744D 55%, #6E4A33 100%)' : c.bg,
       msgs, cur: c,
+      isGroup, infoOpen, showInfo: infoOpen, members,
+      memberCountLabel: members.length + (c.readonly ? ' members · you left' : ' members'),
+      toggleInfo: () => this.setState({ info: !s.info }),
+      infoBtnBg: infoOpen ? '#F7EFE4' : 'transparent', infoBtnFg: infoOpen ? '#7B4A2A' : '#4A3A30',
       isDelMsg: !!s.askDel, delMsgText: s.askDel && s.askDel.mode === 'me' ? 'It’s removed from your view only. Everyone else in the chat still sees it.' : 'It’s removed for everyone in this chat. They’ll see “This message was deleted”.', delMsgCta: s.askDel && s.askDel.mode === 'me' ? 'Delete for me' : 'Delete for everyone',
       cancelDel: () => this.setState({ askDel: null }),
       doDelMsg: () => { const a = s.askDel; if (!a) return; if (a.mode === 'me') this.setState({ hiddenIds: (s.hiddenIds || []).concat([a.id]), askDel: null }); else this.setState({ deletedEveryone: (s.deletedEveryone || []).concat([a.id]), askDel: null }); },

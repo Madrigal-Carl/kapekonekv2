@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatKg, formatPeso, formatPesoShort, formatPhone, quantityShort, quantityWords } from './format.js';
+import { formatKg, formatPeso, formatPesoShort, formatPhone, phoneDigits, quantityShort, quantityWords } from './format.js';
 
 describe('formatPeso', () => {
   it('formats integer centavos as PHP', () => {
@@ -22,6 +22,16 @@ describe('formatPhone', () => {
   it('groups PH mobile numbers 4-3-4', () => {
     expect(formatPhone('09175550102')).toBe('0917 555 0102');
     expect(formatPhone('+63 917')).toBe('+63 917');
+    expect(formatPhone('9175550102')).toBe('0917 555 0102');
+  });
+});
+
+describe('phoneDigits', () => {
+  it('keeps the 10 digits after +63', () => {
+    expect(phoneDigits('09175550102')).toBe('9175550102');
+    expect(phoneDigits('+63 917 555 0102')).toBe('9175550102');
+    expect(phoneDigits('917abc5550102999')).toBe('9175550102');
+    expect(phoneDigits(null)).toBe('');
   });
 });
 

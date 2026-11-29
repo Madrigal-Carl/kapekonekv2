@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { IconMail } from '@/components/ui/icons'
+import { IconChevronRight, IconMail } from '@/components/ui/icons'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate } from 'react-router-dom'
@@ -42,7 +42,7 @@ export function VerifyEmail() {
   const fixer = roles.includes('group_manager') || user.createdBy?.isKaluppa ? 'Kaluppa' : 'your Group Manager'
   const waiting = resend.secondsLeft > 0
   return (
-    <AuthLayout panel={created ? CREATED_PANEL : BUYER_PANEL} width="max-w-[420px]">
+    <AuthLayout panel={created ? CREATED_PANEL : BUYER_PANEL}>
       <span className="grid size-[52px] place-items-center rounded-card bg-caramel-tint text-caramel-ink">
         <IconMail aria-hidden="true" className="size-6" strokeWidth={1.75} />
       </span>
@@ -86,8 +86,9 @@ export function VerifyEmail() {
             ? `You signed in with the default password. After verifying, change it in Settings → Security. Wrong email? Ask ${fixer} to fix it.`
             : 'You can still browse coffee while you wait. Adding to cart, checking out and reviewing need a verified email.'}
         </p>
-        <Link to={created ? '/contact' : '/products'} className="mt-2 inline-block text-[13.5px] font-semibold no-underline">
-          {created ? 'Contact Kaluppa →' : 'Browse coffee →'}
+        <Link to={created ? '/contact' : '/products'} className="mt-2 inline-flex items-center gap-0.5 text-[13.5px] font-semibold no-underline">
+          {created ? 'Contact Kaluppa' : 'Browse coffee'}
+          <IconChevronRight aria-hidden="true" className="size-4" strokeWidth={2.2} />
         </Link>
       </div>
       <LogoutDialog open={confirmLogout} onClose={() => setConfirmLogout(false)} />

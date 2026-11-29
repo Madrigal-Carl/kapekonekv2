@@ -15,6 +15,8 @@ body{margin:0;font-family:'Poppins',ui-sans-serif,system-ui,sans-serif;color:#2B
 a{color:#7B4A2A}a:hover{color:#653B20}
 button:focus-visible,a:focus-visible{outline:2px solid #7B4A2A;outline-offset:2px}
 @media (max-width:900px){.kk-auth-panel{display:none !important}}
+@media (max-width:900px){.kk-auth-form{padding:48px 24px !important}}
+@media (max-width:600px){.kk-auth-title{font-size:28px !important}}
 </style>
 </helmet>
 <main style="width: 100%; min-height: 100vh; display: flex; background: #FFFFFF">
@@ -36,13 +38,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #7B4A2A;outline-offset:2p
     </div>
   </section>
 
-  <section style="flex: 1 1 50%; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 48px 24px">
-    <div style="width: 100%; max-width: 420px">
+  <section class="kk-auth-form" style="flex: 1 1 50%; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 48px 56px">
+    <div style="width: 100%; max-width: 640px">
       <span style="width: 52px; height: 52px; display: grid; place-items: center; border-radius: 8px; background: #F3E3C7; color: #8A5A12">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
       </span>
       <div style="margin-top: 22px; display: inline-flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #6B5A4E; font-weight: 500">Verify email</div>
-      <h1 style="margin: 12px 0 0; font-size: 28px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em">Check your inbox</h1>
+      <h1 class="kk-auth-title" style="margin: 12px 0 0; font-size: 34px; font-weight: 500; line-height: 1.12; letter-spacing: -0.02em">Check your inbox</h1>
       <sc-if value="{{ isCreated }}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; padding: 10px 12px; border-radius: 6px; background: #F7EFE4; font-size: 13.5px; line-height: 1.55; color: #4A3A30">{{ createdBy }}</p></sc-if>
       <p style="margin: 10px 0 0; font-size: 14.5px; line-height: 1.65; color: #4A3A30">We sent a verification link to <strong style="color: #2B1A12">{{ email }}</strong>. {{ unlockText }} The link works for 60 minutes.</p>
 
@@ -60,7 +62,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #7B4A2A;outline-offset:2p
 
       <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #EFE6DA">
         <p style="margin: 0; font-size: 13px; color: #6B5A4E; line-height: 1.6">{{ footText }}</p>
-        <a href="{{ footHref }}" style="display: inline-block; margin-top: 8px; font-size: 13.5px; font-weight: 600; text-decoration: none">{{ footLink }}</a>
+        <a href="{{ footHref }}" style="display: inline-flex; align-items: center; gap: 2px; margin-top: 8px; font-size: 13.5px; font-weight: 600; text-decoration: none">{{ footLink }}<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></a>
       </div>
     </div>
   </section>
@@ -80,7 +82,7 @@ class Component extends DCLogic {
       email: vr === 'group_manager' ? 'celso.garcia.kapekonek@gmail.com' : (vr === 'farmer' ? 'ernesto.javier.kapekonek@gmail.com' : 'juana.delacruz@gmail.com'),
       unlockText: created ? 'Your dashboard stays locked until you open it.' : 'Open it to unlock your cart, orders and profile.',
       footText: created ? 'You signed in with the default password. After verifying, change it in Settings → Security. Wrong email? Ask ' + (vr === 'group_manager' ? 'Kaluppa' : 'your Group Manager') + ' to fix it.' : 'You can still browse coffee while you wait. Adding to cart, checking out and reviewing need a verified email.',
-      footHref: created ? 'ContactUs.dc.html' : 'Products.dc.html', footLink: created ? 'Contact Kaluppa →' : 'Browse coffee →',
+      footHref: created ? 'ContactUs.dc.html' : 'Products.dc.html', footLink: created ? 'Contact Kaluppa' : 'Browse coffee',
       resend: () => this.setState({ sent: true }),
       btnLabel: sent ? 'Resend available in 60s' : 'Resend verification email',
       btnBg: sent ? '#E3D6C6' : '#7B4A2A',

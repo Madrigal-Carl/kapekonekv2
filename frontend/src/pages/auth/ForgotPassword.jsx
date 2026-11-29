@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import { IconChevronLeft } from '@/components/ui/icons'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { FieldHint, Input, Label } from '@/components/ui/Input'
@@ -22,8 +23,9 @@ export function ForgotPassword() {
 
   return (
     <AuthLayout panel={PANEL}>
-      <Link to="/login" className="inline-flex items-center gap-1.5 text-[13px] text-ink-3 no-underline">
-        ← Back to sign in
+      <Link to="/login" className="inline-flex items-center gap-1 text-[13px] text-ink-3 no-underline">
+        <IconChevronLeft aria-hidden="true" className="size-4" strokeWidth={2} />
+        Back to sign in
       </Link>
       <AuthHeading className="mt-7" eyebrow="Password reset" title="Forgot your password?">
         Enter your email and we'll send you a link to reset it. The link works for 60 minutes.

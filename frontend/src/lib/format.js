@@ -10,7 +10,17 @@ export const quantityShort = (quantity, unit) => (unit === 'kg' ? `${quantity} k
 export const quantityWords = (quantity, unit) => (unit === 'kg' ? `${quantity} kg` : `${quantity} ${unit}${quantity === 1 ? '' : 's'}`);
 
 /** "09171234567" → "0917 123 4567"; anything else is returned as-is. */
-export const formatPhone = (phone) => (/^09\d{9}$/.test(phone ?? '') ? `${phone.slice(0, 4)} ${phone.slice(4, 7)} ${phone.slice(7)}` : (phone ?? ''));
+/** The 10 digits after +63 (what PhoneInput holds) from a stored 09XXXXXXXXX, +639… or 9… number; anything else → ''. */
+export const phoneDigits = (phone) => {
+  const digits = String(phone ?? '').replace(/\D/g, '')
+  const local = digits.startsWith('63') && digits.length > 10 ? digits.slice(2) : digits.startsWith('0') ? digits.slice(1) : digits
+  return local.slice(0, 10)
+}
+
+export const formatPhone = (phone) => {
+  const p = /^9\d{9}$/.test(phone ?? '') ? `0${phone}` : phone
+  return /^09\d{9}$/.test(p ?? '') ? `${p.slice(0, 4)} ${p.slice(4, 7)} ${p.slice(7)}` : (phone ?? '')
+}
 
 const wholePeso = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 });
 /** Like formatPeso, without “.00” on whole pesos (the bean screens): 45000 → “₱450”, 89650 → “₱896.50”. */

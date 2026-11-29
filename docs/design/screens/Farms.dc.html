@@ -65,7 +65,7 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid #7B4A2
       <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
         <div role="status" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 8px; background: #E1F2E4; border: 1px solid #BFDFC6; color: #1E5A34; font-size: 13.5px; font-weight: 500"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg><span style="flex: 1">{{ toast }}</span><button type="button" aria-label="Dismiss" onClick="{{ clearToast }}" style="width: 32px; height: 32px; border: 0; background: transparent; color: #1E5A34; cursor: pointer; display: grid; place-items: center"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
       </sc-if>
-      <dc-import name="DataTable" aria-label="Farms" columns="{{ cols }}" rows="{{ rows }}" tabs="{{ tabs }}" filters="{{ filters }}" on-action="{{ onAction }}" selected-id="{{ selId }}" search-placeholder="Search property no. or barangay" page-size="{{ 6 }}" min-width="{{ minW }}" sort-index="{{ sortIndex }}" hint-size="100%,560px"></dc-import>
+      <dc-import name="DataTable" aria-label="Farms" columns="{{ cols }}" rows="{{ rows }}" tabs="{{ tabs }}" filters="{{ filters }}" on-action="{{ onAction }}" selected-id="{{ selId }}" search-placeholder="Search property no. or barangay" page-size="{{ 6 }}" min-width="{{ minW }}" sort-index="{{ sortIndex }}" sort-dir="descending" hint-size="100%,560px"></dc-import>
     </main>
   </div>
   <sc-if value="{{ isConfirmSave }}" hint-placeholder-val="{{ false }}">
@@ -213,7 +213,7 @@ class Component extends DCLogic {
     const role = this.props.role || 'farmer';
     const inScope = (f) => role === 'kaluppa' ? true : (role === 'farmer' ? f.mine : f.assoc === 'Santa Cruz Coffee Growers');
     const canEdit = (f) => role === 'kaluppa' ? f.kal : (role === 'farmer' ? f.mine : !f.kal);
-    const farms = FARMS.filter(inScope);
+    const farms = FARMS.filter(inScope).sort((a, b) => b.code.localeCompare(a.code)); // latest property number first
     const ROLE_LABEL = { farmer: 'farmer', group_manager: 'group_manager', kaluppa: 'kaluppa' }[role];
     const hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
     const treeGroups = (f) => Array.from({ length: f.groups }, (_, i) => { const h = hash(f.id + i); const st = STAGES[(h >>> 3) % 5]; const yr = 2019 + (h % 6); const mo = ['Jan', 'Mar', 'Jun', 'Aug', 'Oct'][(h >>> 5) % 5]; return { id: f.id + 't' + i, farm: f, variety: f.varieties[i % f.varieties.length], stage: st, count: 20 + (h % 9) * 15, planted: mo + ' ' + yr, note: i === 0 ? 'Shade-grown under coconut' : (st.key === 'damaged' ? 'Leaf rust after the October rains' : '') }; });

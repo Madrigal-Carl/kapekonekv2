@@ -2,6 +2,7 @@ import { FieldHint, Input, Label } from '@/components/ui/Input'
 import { avatarFor } from '@/constants/records'
 import { cn } from '@/lib/cn'
 import { formatMegabytes } from '@/schemas/rules'
+import { PhoneInput } from '@/components/ui/PhoneInput'
 
 // Pieces every add/edit/view drawer shares (Farmers, GroupManagers, Associations .dc.html).
 
@@ -38,15 +39,19 @@ export function DetailList({ rows }) {
   )
 }
 
-/** Label + input + hint/error, wired for react-hook-form `register`. */
-export function TextField({ id, label, optional, hint, error, className, ...input }) {
+/** Label + input + hint/error, wired for react-hook-form `register`. `phone` swaps in the +63 PhoneInput. */
+export function TextField({ id, label, optional, hint, error, className, phone = false, ...input }) {
   return (
     <div className={className}>
       <Label htmlFor={id}>
         {label}
         {optional && <span className="normal-case tracking-normal text-ink-4"> (optional)</span>}
       </Label>
-      <Input id={id} className="mt-2 min-h-11 px-[13px] py-2.5" invalid={Boolean(error)} aria-describedby={`${id}-hint`} {...input} />
+      {phone ? (
+        <PhoneInput id={id} className="mt-2" invalid={Boolean(error)} aria-describedby={`${id}-hint`} {...input} />
+      ) : (
+        <Input id={id} className="mt-2 min-h-11 px-[13px] py-2.5" invalid={Boolean(error)} aria-describedby={`${id}-hint`} {...input} />
+      )}
       <FieldHint id={`${id}-hint`} error={error} className="mt-1.5 text-xs leading-normal">{hint}</FieldHint>
     </div>
   )

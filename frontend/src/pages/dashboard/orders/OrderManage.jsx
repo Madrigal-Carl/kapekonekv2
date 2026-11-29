@@ -11,7 +11,7 @@ import { avatarFor, initialsOf } from '@/constants/records'
 import { useChangeOrderStatus, useMarkOrderRefunded } from '@/hooks/useOrders'
 import { errorMessage } from '@/lib/applyServerErrors'
 import { cn } from '@/lib/cn'
-import { formatPesoShort, formatPhone } from '@/lib/format'
+import { formatPesoShort, formatPhone, phoneDigits } from '@/lib/format'
 import { imageUrl } from '@/lib/image'
 import { cancelReasonRule, phoneRule } from '@/schemas/rules'
 import { DrawerLoading, InfoBox, ItemsList, OrderTimeline } from './OrderParts'
@@ -82,7 +82,7 @@ export function OrderManage({ open, order, onClose }) {
     setRejecting(false)
     setReasonCode(null)
     setReason('')
-    setRider({ name: order?.fulfillment.rider?.name ?? '', phone: order?.fulfillment.rider?.phone ?? '' })
+    setRider({ name: order?.fulfillment.rider?.name ?? '', phone: phoneDigits(order?.fulfillment.rider?.phone) })
     setCashOk(false)
     setReference('')
   }
@@ -174,7 +174,7 @@ export function OrderManage({ open, order, onClose }) {
               <strong className="text-[13.5px]">Rider</strong>
               <div className="grid grid-cols-2 gap-5 max-[720px]:grid-cols-1">
                 <TextField id="rider-name" label="Rider name" value={rider.name} maxLength={60} onChange={(e) => setRider({ ...rider, name: e.target.value })} />
-                <TextField id="rider-phone" label="Rider phone" type="tel" value={rider.phone} maxLength={13} onChange={(e) => setRider({ ...rider, phone: e.target.value })} />
+                <TextField id="rider-phone" label="Rider phone" phone value={rider.phone} onChange={(e) => setRider({ ...rider, phone: e.target.value })} />
               </div>
             </div>
           )}
