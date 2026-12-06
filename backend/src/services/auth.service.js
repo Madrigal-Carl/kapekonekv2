@@ -25,7 +25,7 @@ import {
   touchLastLogin,
 } from '../repositories/user.repository.js';
 import { AppError } from '../utils/AppError.js';
-import { verifyAccessToken, verifyRefreshToken } from '../utils/tokens.js';
+import { signAccessToken, verifyAccessToken, verifyRefreshToken } from '../utils/tokens.js';
 import { onboardFarmer } from './farmerProfile.service.js';
 import { resolvePermissions } from './permission.service.js';
 import { mustVerifyEmail } from './policy.service.js';
@@ -108,6 +108,13 @@ export async function userFromAccessToken(token) {
   if (user.status !== 'active') throw new AppError(403, 'This account is suspended. Contact Kaluppa for help.');
   return loadScope(user);
 }
+
+/**
+ * An access token for the Socket.IO handshake. Through the Vercel proxy the cookie lives on the app's
+ * domain, so the socket (which connects straight to the API) can't send it.
+ * @returns {{ token: string }}
+ */
+export const socketToken = (user) => ({ token: signAccessToken(user) });
 
 async function issueLink(user, purpose, ttlMs) {
   const raw = randomBytes(32).toString('hex');

@@ -40,6 +40,7 @@ router.post('/login', guestOnly, loginLimit, validate({ body: loginSchema }), au
 router.post('/refresh', auth.refresh);
 router.post('/logout', authenticate, auth.logout);
 router.get('/me', authenticate, auth.me);
+router.get('/socket-token', authenticate, auth.socketToken);
 router.patch('/password/first', authenticate, validate({ body: firstPasswordSchema }), auth.firstPassword);
 
 router.get('/username-availability', usernameLimit, validate({ query: usernameQuerySchema }), auth.usernameAvailability);

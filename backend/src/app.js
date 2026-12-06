@@ -9,7 +9,7 @@ import routes from './routes/index.js';
 
 const app = express();
 
-app.set('trust proxy', 1); // Render sits behind one proxy: real client IPs for rate limits
+app.set('trust proxy', 2); // Vercel's /api proxy, then Render's: real client IPs for rate limits
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true, exposedHeaders: ['Content-Disposition'] })); // exports read the file name
 app.use(express.json({ limit: '100kb' }));

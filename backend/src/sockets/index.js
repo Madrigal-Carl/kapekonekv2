@@ -10,7 +10,7 @@ import { realtime } from './realtime.js';
 
 /**
  * Attach Socket.IO with the Valkey adapter so emits reach sockets on every instance.
- * The handshake must carry a valid `accessToken` cookie; each socket joins `user:<id>`.
+ * The handshake must carry a valid access token (`auth.token`, else the `accessToken` cookie); each socket joins `user:<id>`.
  * Inbox users also join their open chats (`conversation:<id>`, or `team:kaluppa`) and may send two events:
  * `typing` and `conversation:delivered` (PHASE-2-SPEC §6). Everything else is server push.
  * @param {import('node:http').Server} httpServer
@@ -23,7 +23,7 @@ export function initSockets(httpServer) {
   io.engine.use(cookieParser());
   io.use(async (socket, next) => {
     try {
-      const token = socket.request.cookies?.accessToken;
+      const token = socket.handshake.auth?.token ?? socket.request.cookies?.accessToken;
       if (!token) throw new Error('Please log in to continue.');
       socket.data.user = await userFromAccessToken(token);
       socket.data.userId = String(socket.data.user._id);

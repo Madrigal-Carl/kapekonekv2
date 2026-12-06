@@ -135,12 +135,16 @@ describe('session', () => {
     expect(me.body.data.roles).toEqual(['farmer']);
     expect(me.body.data.permissions).toContain('dashboard.view');
 
+    const socket = await agent.get('/api/auth/socket-token');
+    expect(socket.body.data.token).toEqual(expect.any(String));
+
     const refreshed = await agent.post('/api/auth/refresh');
     expect(refreshed.status).toBe(200);
     expect(cookie(refreshed, 'accessToken')).toBeDefined();
 
     expect((await agent.post('/api/auth/logout')).status).toBe(200);
     expect((await agent.get('/api/auth/me')).status).toBe(401);
+    expect((await agent.get('/api/auth/socket-token')).status).toBe(401);
   });
 
   it('sets a first password once, then signs out other sessions', async () => {
