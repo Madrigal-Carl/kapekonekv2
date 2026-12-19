@@ -6,6 +6,8 @@ const data = (response) => response.data.data
 export const getMe = () => api.get('/auth/me').then(data)
 export const login = (body) => api.post('/auth/login', body).then(data)
 export const register = (body) => api.post('/auth/register', body).then(data)
+/** @returns {Promise<{ token: string }>} a short-lived access token for the socket handshake */
+export const getSocketToken = () => api.get('/auth/socket-token').then(data)
 export const logout = () => api.post('/auth/logout')
 export const verifyEmail = (token) => api.post('/auth/email/verify', { token })
 export const resendVerification = () => api.post('/auth/email/verification-notification')

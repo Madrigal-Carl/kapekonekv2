@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { api, setAuthHandlers } from './axios.js'
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, sessionHint, setAuthHandlers } from './axios.js'
 
 const reply = (config, status, data = {}) => {
   if (status < 400) return Promise.resolve({ data, status, statusText: 'OK', headers: {}, config })
@@ -9,6 +10,7 @@ const reply = (config, status, data = {}) => {
   return Promise.reject(error)
 }
 
+beforeEach(() => sessionHint.set(true))
 afterEach(() => setAuthHandlers({ onSessionExpired: () => {}, onEmailNotVerified: () => {}, onTermsRequired: () => {} }))
 
 describe('api interceptor', () => {
@@ -34,6 +36,20 @@ describe('api interceptor', () => {
     api.defaults.adapter = (config) => (config.url === '/auth/refresh' ? reply(config, 401) : reply(config, 401))
     const results = await Promise.allSettled(['/a', '/b', '/c'].map((url) => api.get(url)))
     expect(results.every((r) => r.status === 'rejected' && r.reason.response.status === 401)).toBe(true)
+    expect(onSessionExpired).toHaveBeenCalledTimes(1)
+  })
+
+  it('skips the refresh when this browser never signed in, and still reports no session', async () => {
+    sessionHint.set(false)
+    const onSessionExpired = vi.fn()
+    setAuthHandlers({ onSessionExpired })
+    const calls = []
+    api.defaults.adapter = (config) => {
+      calls.push(config.url)
+      return reply(config, 401)
+    }
+    await expect(api.get('/auth/me')).rejects.toMatchObject({ response: { status: 401 } })
+    expect(calls).toEqual(['/auth/me'])
     expect(onSessionExpired).toHaveBeenCalledTimes(1)
   })
 

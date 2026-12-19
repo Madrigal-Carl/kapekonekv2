@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { sessionHint } from '@/api/axios'
 import * as authService from '@/services/auth.service'
 import { useAuthStore } from '@/stores/auth.store'
 
@@ -44,7 +45,13 @@ export function useRegister() {
  * and every cached query of the old account is dropped.
  */
 export const useLogout = () =>
-  useMutation({ mutationFn: authService.logout, onSettled: () => window.location.replace('/') })
+  useMutation({
+    mutationFn: authService.logout,
+    onSettled: () => {
+      sessionHint.set(false)
+      window.location.replace('/')
+    },
+  })
 
 export function useVerifyEmail() {
   const load = useAuthStore((s) => s.load)

@@ -108,20 +108,16 @@ All run inside the API process; nothing else needs deploying.
 
 ### Frontend on Vercel
 
-- Root directory `frontend`, framework Vite. `vercel.json` rewrites every path to `index.html`.
-- Set `VITE_API_URL=https://<api>.onrender.com/api`, `VITE_SOCKET_URL=https://<api>.onrender.com` and `VITE_MAPBOX_TOKEN` (a public `pk.` token, URL-restricted to your Vercel and local URLs).
+- Root directory `frontend`, framework Vite. `vercel.json` proxies `/api/*` to the Render API and rewrites every other path to `index.html`. If the API URL changes, update the proxy destination there.
+- Set `VITE_API_URL=/api` (through the proxy), `VITE_SOCKET_URL=https://<api>.onrender.com` and `VITE_MAPBOX_TOKEN` (a public `pk.` token, URL-restricted to your Vercel and local URLs).
 
-### Cross-site cookies
+### Auth cookies through the Vercel proxy
 
-The API and the SPA live on different sites, so in production the auth cookies are set with `secure: true` and `sameSite: 'none'`. In development they use `sameSite: 'lax'`. Both settings come from one `cookieOptions()` helper.
+The SPA calls the API through Vercel's `/api` proxy, so the auth cookies belong to the app's own domain (first-party). Safari and iOS block third-party cookies, so calling `onrender.com` directly logs those users straight back out.
 
-This means:
-
-- The API must be served over HTTPS.
-- The browser must allow third-party cookies for the API domain.
-- The API trusts one proxy hop (`trust proxy 1`), which is what Render uses.
-
-If you put both apps behind one domain (for example `api.example.com` and `app.example.com`), cookies become same-site and keep working with the same settings.
+- Cookies still use `secure: true` and `sameSite: 'none'` in production and `sameSite: 'lax'` in development, from one `cookieOptions()` helper.
+- Vercel can't proxy WebSockets, so Socket.IO connects straight to Render. Each handshake first fetches a fresh access token from `GET /api/auth/socket-token` and sends it in `auth.token`.
+- The API trusts two proxy hops (`trust proxy 2`): Vercel, then Render.
 
 ## Data and credits
 

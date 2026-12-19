@@ -41,6 +41,8 @@ export const me = asyncHandler(async (req, res) => {
   sendSuccess(res, { data: await authService.buildSession(req.user) });
 });
 
+export const socketToken = (req, res) => sendSuccess(res, { data: authService.socketToken(req.user) });
+
 export const verifyEmail = asyncHandler(async (req, res) => {
   await authService.verifyEmail(req.body);
   sendSuccess(res, { message: 'Your email is verified.' });

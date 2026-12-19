@@ -1,5 +1,6 @@
 import { io } from 'socket.io-client'
 import { refreshOnce } from '@/api/axios'
+import { getSocketToken } from '@/services/auth.service'
 
 let current = null
 
@@ -7,13 +8,17 @@ let current = null
 export const emitSocket = (event, payload) => current?.emit(event, payload)
 
 /**
- * Open the socket (server push, plus the two Inbox client events). The handshake uses the
- * accessToken cookie; when the server refuses it (token expired), refresh once and reconnect.
+ * Open the socket (server push, plus the two Inbox client events). Each handshake fetches a fresh
+ * access token (the cookie lives on the app's domain, not the API's); if refused, refresh once and reconnect.
  * @param {Record<string, (payload: any) => void>} handlers event → listener
  * @returns {() => void} disconnect
  */
 export function connectSocket(handlers) {
-  const socket = io(import.meta.env.VITE_SOCKET_URL ?? 'http://localhost:5000', { withCredentials: true, transports: ['websocket'] })
+  const socket = io(import.meta.env.VITE_SOCKET_URL ?? 'http://localhost:5000', {
+    withCredentials: true,
+    transports: ['websocket'],
+    auth: (cb) => getSocketToken().then(cb, () => cb({})),
+  })
   let retried = false
   socket.on('connect', () => {
     retried = false

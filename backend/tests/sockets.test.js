@@ -22,9 +22,9 @@ let io;
 let url;
 const clients = [];
 
-/** Connect with the given cookie header; resolves on connect, rejects with the server's refusal. */
-function open(cookie) {
-  const socket = connect(url, { transports: ['websocket'], extraHeaders: cookie ? { cookie } : {}, reconnection: false, forceNew: true });
+/** Connect with the given cookie header (or `auth`); resolves on connect, rejects with the server's refusal. */
+function open(cookie, auth) {
+  const socket = connect(url, { transports: ['websocket'], extraHeaders: cookie ? { cookie } : {}, auth, reconnection: false, forceNew: true });
   clients.push(socket);
   return new Promise((resolve, reject) => {
     socket.on('connect', () => resolve(socket));
@@ -60,6 +60,12 @@ describe('socket auth and user rooms', () => {
   it('refuses a handshake without a valid accessToken cookie', async () => {
     await expect(open()).rejects.toThrow(/log in/i);
     await expect(open('accessToken=not-a-jwt')).rejects.toThrow();
+  });
+
+  it('accepts the token in handshake auth (the cookie stays on the app domain behind the Vercel proxy)', async () => {
+    const token = (await cookieFor('kapekonek.buyer@gmail.com')).split('=')[1];
+    await expect(open(undefined, { token })).resolves.toBeDefined();
+    await expect(open(undefined, { token: 'not-a-jwt' })).rejects.toThrow();
   });
 
   it('delivers realtime.toUser only to that user’s sockets', async () => {

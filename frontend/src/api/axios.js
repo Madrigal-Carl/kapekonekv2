@@ -9,13 +9,22 @@ export const api = axios.create({
 const handlers = { onSessionExpired: () => {}, onEmailNotVerified: () => {}, onTermsRequired: () => {} }
 export const setAuthHandlers = (next) => Object.assign(handlers, next)
 
+/**
+ * A non-sensitive "this browser has signed in" flag (never the token, which stays in httpOnly cookies).
+ * Without it there is no session to renew, so guests skip the refresh round-trip and public pages don't wait.
+ */
+const HINT_KEY = 'kk_has_session'
+export const sessionHint = {
+  has: () => localStorage.getItem(HINT_KEY) === '1',
+  set: (on) => (on ? localStorage.setItem(HINT_KEY, '1') : localStorage.removeItem(HINT_KEY)),
+}
+
 const NO_REFRESH = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
 let refreshing = null
 
 /** One refresh for every request that hit 401 at the same time (also used when the socket handshake is refused). */
 export function refreshOnce() {
-  refreshing ??= api
-    .post('/auth/refresh', null, { _skipRefresh: true })
+  refreshing ??= (sessionHint.has() ? api.post('/auth/refresh', null, { _skipRefresh: true }) : Promise.reject(new Error('No session')))
     .catch((error) => {
       handlers.onSessionExpired()
       throw error
