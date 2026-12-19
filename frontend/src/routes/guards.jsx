@@ -1,9 +1,13 @@
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router-dom'
+import { sessionHint } from '@/api/axios'
 import { PageSpinner } from '@/components/ui/Spinner'
 import { homeFor } from '@/constants/roles'
 import { useAuth } from '@/hooks/useAuth'
 import { safeRedirect } from '@/lib/safeRedirect'
 import { Forbidden } from '@/pages/errors/Forbidden'
+
+/** Public pages wait for the session check only when this browser has signed in; guests see the page at once. */
+const mayBeSignedIn = (isLoading) => isLoading && sessionHint.has()
 
 /**
  * Storefront pages: guests and the given roles (buyers by default; farmers shop too, PHASE-2-SPEC §3.7); other roles go to their dashboard.
@@ -11,7 +15,7 @@ import { Forbidden } from '@/pages/errors/Forbidden'
  */
 export function StorefrontRoute({ roles: allowed = ['buyer'] }) {
   const { isLoading, isAuthenticated, roles, mustChangePassword } = useAuth()
-  if (isLoading) return <PageSpinner />
+  if (mayBeSignedIn(isLoading)) return <PageSpinner />
   if (mustChangePassword) return <Navigate to="/set-password" replace />
   if (isAuthenticated && !allowed.some((r) => roles.includes(r))) return <Navigate to="/dashboard/overview" replace />
   return <Outlet />
@@ -21,7 +25,7 @@ export function StorefrontRoute({ roles: allowed = ['buyer'] }) {
 export function GuestRoute() {
   const { isLoading, isAuthenticated, mustVerify, mustChangePassword, roles } = useAuth()
   const [params] = useSearchParams()
-  if (isLoading) return <PageSpinner />
+  if (mayBeSignedIn(isLoading)) return <PageSpinner />
   if (mustChangePassword) return <Navigate to="/set-password" replace />
   if (isAuthenticated) {
     return <Navigate to={mustVerify ? '/verify-email' : safeRedirect(params.get('redirect'), homeFor(roles))} replace />

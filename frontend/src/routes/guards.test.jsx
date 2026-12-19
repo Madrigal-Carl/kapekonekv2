@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
+import { sessionHint } from '@/api/axios'
 import { useAuthStore } from '@/stores/auth.store'
 import { ProtectedRoute, StorefrontRoute } from './guards'
 
@@ -78,5 +79,25 @@ describe('StorefrontRoute', () => {
     signIn(['group_manager'])
     shop('/products')
     expect(screen.getByText('Dashboard')).toBeTruthy()
+  })
+})
+
+describe('StorefrontRoute while the session is being checked', () => {
+  const checking = () => useAuthStore.setState({ status: 'loading', session: null })
+  afterEach(() => sessionHint.set(false))
+
+  it('shows a guest the page at once', () => {
+    sessionHint.set(false)
+    checking()
+    shop('/')
+    expect(screen.getByText('Landing')).toBeTruthy()
+  })
+
+  it('waits when this browser has signed in, so no wrong state flashes', () => {
+    sessionHint.set(true)
+    checking()
+    shop('/')
+    expect(screen.getByRole('status')).toBeTruthy()
+    expect(screen.queryByText('Landing')).toBeNull()
   })
 })
